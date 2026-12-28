@@ -19,18 +19,16 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Install Blender
+      - name: Install Blender and NumPy
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
 
-      - name: Install NumPy into Blender Python
-        run: |
-          blender --background --python-expr "import ensurepip; ensurepip.bootstrap()"
-          blender --background --python-expr "import sys, subprocess; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--target', '/tmp/blender-python', 'numpy'])"
+      - name: Verify Blender exporter dependencies
+        run: blender --background --python-expr "import numpy; print('NumPy', numpy.__version__)"
 
       - name: Generate GLB models
-        run: PYTHONPATH=/tmp/blender-python blender --background --python-exit-code 1 --python tools/blender/create_assets.py
+        run: blender --background --python-exit-code 1 --python tools/blender/create_assets.py
 
       - name: Commit exported models
         run: |
