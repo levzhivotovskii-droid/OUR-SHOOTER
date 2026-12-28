@@ -1,4 +1,5 @@
 name: Build NEXT WORLD Blender assets
+# Rebuild generated island after terrain and weather changes
 
 on:
   push:
