@@ -17,6 +17,12 @@
 <div class="view" id="inventory"><div class="tag">ТВОИ ПРЕДМЕТЫ</div><h2>ИНВЕНТАРЬ</h2><div class="case-layout"><div><div class="case-art" id="caseArt"><div class="crate"><div class="lid"></div><div class="body">OS · CASE</div></div></div><h3>Кейс новичка</h3><p class="muted">Один бесплатный кейс для каждого нового профиля. Внутри — случайный предмет из коллекции.</p><button class="btn" id="openCase">ОТКРЫТЬ БЕСПЛАТНЫЙ КЕЙС</button><div class="reel" id="reel" style="display:none"><div class="reel-track" id="reelTrack"></div></div><div id="caseResult" class="notice" style="margin-top:12px">Твой первый кейс готов к открытию.</div></div><div><h3>Моя коллекция <span class="muted" id="itemCount">(0)</span></h3><div id="inventoryGrid" class="grid"></div></div></div></div>
 <div class="view" id="settings"><div class="tile"><div class="tag">ГРАФИКА</div><h2>НАСТРОЙКИ</h2><p>Качество　<select id="quality"><option>Высокое</option><option>Среднее</option><option>Низкое</option></select></p><p>Частота кадров　<select id="fps"><option>60 FPS</option><option>30 FPS</option></select></p><label><input id="shadows" type="checkbox" checked> Динамические тени</label><p><button class="btn secondary" id="saveSettings">СОХРАНИТЬ</button> <span id="saved" class="muted"></span></p></div></div>
 </section></main><footer>OUR SHOOTER · 3D BROWSER BUILD · Прогресс хранится в этом браузере</footer>
+<script>
+if(new URLSearchParams(location.search).get('reset')==='1'){
+  ['os3Coins','os3Level','os3Items','os3CaseUsed'].forEach(k=>localStorage.removeItem(k));
+  location.replace(location.pathname);
+}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
