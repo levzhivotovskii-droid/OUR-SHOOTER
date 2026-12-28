@@ -46,6 +46,8 @@ jobs:
           if git diff --cached --quiet; then
             echo "No model changes."
           else
-            git commit -m "Generate NEXT WORLD Blender GLB models"
-            git push
+            git commit -m "Generate NEXT WORLD Blender GLB and BLEND models"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
           fi
