@@ -229,7 +229,13 @@ def build():
     bpy.ops.object.select_all(action="SELECT")
     blend=os.path.join(OUT,"next-world-floating-island.blend")
     glb=os.path.join(OUT,"next-world-floating-island.glb")
+    preview_dir=os.path.join(ROOT,"assets","next-world","previews")
+    os.makedirs(preview_dir,exist_ok=True)
+    preview=os.path.join(preview_dir,"floating-island.png")
+    scene.render.image_settings.file_format="PNG"
+    scene.render.filepath=preview
     bpy.ops.wm.save_as_mainfile(filepath=blend)
+    bpy.ops.render.render(write_still=True)
     bpy.ops.export_scene.gltf(filepath=glb,export_format="GLB",use_selection=True,export_apply=True,export_materials="EXPORT")
-    print("FLOATING HOMELAND READY",blend,glb)
+    print("FLOATING HOMELAND READY",blend,glb,preview)
 if __name__=="__main__":build()
