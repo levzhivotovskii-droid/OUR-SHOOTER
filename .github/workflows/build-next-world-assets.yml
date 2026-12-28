@@ -1,0 +1,46 @@
+name: Build NEXT WORLD Blender assets
+
+on:
+  push:
+    paths:
+      - "tools/blender/next_world_assets.py"
+      - ".github/workflows/build-next-world-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-next-world:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Generate original 3D models
+        run: blender --background --python-exit-code 1 --python tools/blender/next_world_assets.py
+
+      - name: Verify exported GLB files
+        run: |
+          test "$(find assets/next-world/models -maxdepth 1 -name '*.glb' | wc -l)" -eq 6
+          find assets/next-world/models -maxdepth 1 -name '*.glb' -printf '%f %s bytes\n'
+          find assets/next-world/models -maxdepth 1 -name '*.glb' -size +1k | grep -q .
+
+      - name: Commit generated models
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/next-world/models/
+          if git diff --cached --quiet; then
+            echo "No model changes."
+          else
+            git commit -m "Generate NEXT WORLD Blender GLB models"
+            git push
+          fi
