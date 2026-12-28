@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/blender/next_world_assets.py"
+      - "tools/blender/next_world_square.py"
       - ".github/workflows/build-next-world-assets.yml"
   workflow_dispatch:
 
@@ -24,16 +25,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender python3-numpy
 
-      - name: Verify Blender exporter dependencies
+      - name: Verify Blender dependencies
         run: blender --background --python-expr "import numpy; print('NumPy', numpy.__version__)"
 
-      - name: Generate original 3D models
+      - name: Generate original character and environment props
         run: blender --background --python-exit-code 1 --python tools/blender/next_world_assets.py
 
-      - name: Verify exported GLB files
+      - name: Generate detailed Main Square scene
+        run: blender --background --python-exit-code 1 --python tools/blender/next_world_square.py
+
+      - name: Verify exported GLB and BLEND files
         run: |
-          test "$(find assets/next-world/models -maxdepth 1 -name '*.glb' | wc -l)" -eq 6
-          test "$(find assets/next-world/models -maxdepth 1 -name '*.blend' | wc -l)" -eq 6
+          test "$(find assets/next-world/models -maxdepth 1 -name '*.glb' | wc -l)" -eq 7
+          test "$(find assets/next-world/models -maxdepth 1 -name '*.blend' | wc -l)" -eq 7
           find assets/next-world/models -maxdepth 1 \( -name '*.glb' -o -name '*.blend' \) -printf '%f %s bytes\n'
           find assets/next-world/models -maxdepth 1 -name '*.glb' -size +1k | grep -q .
           find assets/next-world/models -maxdepth 1 -name '*.blend' -size +1k | grep -q .
