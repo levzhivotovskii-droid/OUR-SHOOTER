@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "tools/blender/next_world_assets.py"
+      - "tools/blender/next_world_island.py"
       - "tools/blender/next_world_square.py"
       - "tools/blender/next_world_island.py"
       - ".github/workflows/build-next-world-assets.yml"
