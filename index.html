@@ -204,7 +204,7 @@ function card(item,small=false){
  const el=document.createElement('div');el.className='weapon-card';const cv=document.createElement('canvas');el.append(cv);
  const title=document.createElement('h3');title.textContent=item.name;const rar=document.createElement('div');rar.className='rarity '+item.rarity;rar.textContent=rarityNames[item.rarity];const desc=document.createElement('div');desc.className='desc';desc.textContent=item.label;
  el.append(title,rar,desc);if(owned.includes(item.id)){const own=document.createElement('div');own.className='my-tag';own.textContent='✓ В КОЛЛЕКЦИИ';el.append(own)}
- requestAnimationFrame(()=>makePreview(cv,item,small?.78:1));return el;
+ requestAnimationFrame(()=>makePreview(cv,item,small ? 0.78 : 1));return el;
 }
 function showView(id){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
@@ -227,7 +227,7 @@ function renderCases(){
  $('caseVisual').classList.remove('opening');$('caseVisual').querySelector('.base').textContent=c.id==='starter'?'OS · START':c.id==='harbor'?'HARBOR':'FROST';
  const choices=$('rewardChoices');choices.innerHTML='';chosenReward=null;
  c.rewards.forEach(id=>{const w=getWeapon(id),b=document.createElement('button');b.className='reward-choice';b.innerHTML='<canvas></canvas><b>'+w.name+'</b><small class="'+w.rarity+'">'+rarityNames[w.rarity]+'</small>';b.onclick=()=>{chosenReward=id;choices.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('openCaseBtn').disabled=!canOpen(c)||caseBusy};choices.append(b);requestAnimationFrame(()=>makePreview(b.querySelector('canvas'),w,.62))});
- $('openCaseBtn').disabled=!canOpen(c);$('openCaseBtn').textContent=opened[c.id]?'КЕЙС УЖЕ ОТКРЫТ':matches<c.unlock?'НУЖНО ЗАВЕРШИТЬ МАТЧИ':'ЗАБРАТЬ ВЫБРАННУЮ НАГРАДУ';
+ $('openCaseBtn').disabled=!canOpen(c)||!chosenReward;$('openCaseBtn').textContent=opened[c.id]?'КЕЙС УЖЕ ОТКРЫТ':matches<c.unlock?'НУЖНО ЗАВЕРШИТЬ МАТЧИ':'СНАЧАЛА ВЫБЕРИ ПРЕДМЕТ';
  if(opened[c.id])$('caseLog').textContent='Этот кейс уже открыт. Предмет добавлен в коллекцию.';
  else if(matches<c.unlock)$('caseLog').textContent='Нужно завершить ещё '+(c.unlock-matches)+' матч(а), чтобы открыть кейс.';
  else $('caseLog').textContent='Выбери одну из видимых наград. Выбор гарантирован — случайного дропа нет.';
@@ -236,7 +236,7 @@ function renderCases(){
 $('openCaseBtn').onclick=()=>{
  const c=caseData.find(x=>x.id===activeCase);if(!c||!chosenReward||!canOpen(c)||caseBusy)return;
  caseBusy=true;$('openCaseBtn').disabled=true;$('caseVisual').classList.add('opening');$('caseLog').textContent='Открываем контейнер снабжения…';
- setTimeout(()=>{opened[c.id]=true;if(!owned.includes(chosenReward))owned.push(chosenReward);const w=getWeapon(chosenReward);saveProgress();$('caseVisual').classList.remove('opening');$('caseLog').innerHTML='ПОЛУЧЕНО: <b>'+w.name+'</b> · <span class="rarity '+w.rarity+'">'+rarityNames[w.rarity]+'</span><br>Предмет гарантированно добавлен в коллекцию.';caseBusy=false;renderCases()},1250);
+ setTimeout(()=>{opened[c.id]=true;const duplicate=owned.includes(chosenReward);if(!duplicate)owned.push(chosenReward);else coins+=25;const w=getWeapon(chosenReward);saveProgress();$('caseVisual').classList.remove('opening');$('caseLog').innerHTML='ПОЛУЧЕНО: <b>'+w.name+'</b> · <span class="rarity '+w.rarity+'">'+rarityNames[w.rarity]+'</span><br>'+(duplicate?'Повторный предмет обменян на 25 монет.':'Предмет гарантированно добавлен в коллекцию.');caseBusy=false;renderCases()},1250);
 };
 
 let activeMap='harbor';const mapInfo={harbor:{title:'HARBOR 09',zone:'SECTOR A · HARBOR 09',sky:0x9bbdc0,fog:0x9bbdc0,ground:0x52645e,road:0x333e43,build:0x59666a,accent:0xd9a94f},neon:{title:'NEON DISTRICT',zone:'SECTOR N · NEON DISTRICT',sky:0x222f56,fog:0x26345a,ground:0x263341,road:0x111b2b,build:0x35405c,accent:0x45d9e8},frost:{title:'FROSTLINE',zone:'SECTOR F · FROSTLINE',sky:0xb0cbd8,fog:0xa5c3d1,ground:0x8ba7ac,road:0x526c78,build:0x657d8a,accent:0xa7e8ee}};
