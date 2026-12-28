@@ -61,55 +61,86 @@ def torus(n,loc,major,minor,ma):
     bpy.ops.mesh.primitive_torus_add(major_radius=major,minor_radius=minor,major_segments=48,minor_segments=8,location=loc);return finish(bpy.context.object,ma,0)
 
 def terrain():
-    # A triangulated, asymmetrical island crown with natural radial variation.
-    N=96; rings=18; verts=[];faces=[]
+    # New island silhouette based on the approved concept render:
+    # broad, gently uneven meadow cap; tall fractured cliffs; a single tapered underside.
+    N=128; rings=24; verts=[]; faces=[]
     for j in range(rings+1):
         t=j/rings
         for i in range(N):
-            a=math.tau*i/N
-            edge=1+.075*math.sin(5*a+0.4)+.045*math.sin(9*a-1.1)+.025*math.cos(13*a)
-            r=9.4*t*edge
-            x=r*math.cos(a);y=r*math.sin(a)
-            z=4.2 + .75*math.sin(2*a+1)*t**1.5 + .42*math.cos(5*a)*t**2 + .35*math.sin(3*a+1)*t**3
-            if t>.78:z-=.25*((t-.78)/.22)**1.5
+            ang=math.tau*i/N
+            edge=1+.035*math.sin(5*ang+.4)+.022*math.sin(9*ang-1.1)+.012*math.cos(13*ang)
+            r=10.0*t*edge
+            x=r*math.cos(ang); y=r*math.sin(ang)
+            # Mostly level grassy plateau, with only soft natural undulation.
+            z=4.25 + .16*math.sin(2*ang+1)*t**1.5 + .10*math.cos(5*ang)*t**2
             verts.append((x,y,z))
     for j in range(rings):
         for i in range(N):
-            a=j*N+i;b=j*N+(i+1)%N;c=(j+1)*N+(i+1)%N;d=(j+1)*N+i
+            a=j*N+i; b=j*N+(i+1)%N
+            c=(j+1)*N+(i+1)%N; d=(j+1)*N+i
             faces.append((a,b,c,d))
     faces.append(tuple(range(N-1,-1,-1)))
-    mesh=bpy.data.meshes.new("Organic triangulated meadow");mesh.from_pydata(verts,[],faces);mesh.materials.append(M["grass"]);mesh.materials.append(M["grass2"])
-    obj=bpy.data.objects.new("Island crown | sculpted meadow",mesh);bpy.context.collection.objects.link(obj)
-    for p in mesh.polygons:p.material_index=0
-    sub=obj.modifiers.new("Terrain smoothing","SUBSURF");sub.levels=1
-    sol=obj.modifiers.new("Earth mantle","SOLIDIFY");sol.thickness=.65
-    # Tapered, broken rock mass below the crown, with faceted strata.
-    profile=[(0,4.0),(6.0,3.8),(8.2,2.8),(7.7,1.4),(6.0,-1.0),(4.3,-3.3),(2.4,-5.2),(0,-6.2)]
-    vv=[];ff=[];N2=72
+    mesh=bpy.data.meshes.new("Broad gently rolling meadow crown")
+    mesh.from_pydata(verts,[],faces); mesh.materials.append(M["grass"]); mesh.materials.append(M["grass2"])
+    crown=bpy.data.objects.new("NEW ISLAND | broad grassy crown",mesh); bpy.context.collection.objects.link(crown)
+    for p in mesh.polygons: p.material_index=0
+    sub=crown.modifiers.new("Soft terrain smoothing","SUBSURF"); sub.levels=1
+    sol=crown.modifiers.new("Natural soil lip","SOLIDIFY"); sol.thickness=.8
+    # Smart UVs let the detailed grass/stone textures read across the exported GLB.
+    bpy.ops.object.select_all(action="DESELECT"); crown.select_set(True); bpy.context.view_layer.objects.active=crown
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.015); bpy.ops.object.mode_set(mode="OBJECT")
+
+    # A continuous rocky mass: near-vertical upper cliff wall, then a long pointed keel.
+    profile=[(0,3.95),(7.2,3.85),(9.5,3.15),(9.8,1.9),(8.9,.45),(7.2,-1.45),(5.2,-3.35),(3.1,-5.15),(1.15,-6.65),(0,-7.15)]
+    vv=[]; ff=[]; N2=128
     for k,(rad,z) in enumerate(profile):
         for i in range(N2):
-            a=math.tau*i/N2;noise=1+.045*math.sin(7*a+k)+.025*math.cos(11*a-k*.7)
+            ang=math.tau*i/N2
+            noise=1+.028*math.sin(7*ang+k*.7)+.018*math.cos(11*ang-k*.45)
             rr=rad*noise
-            vv.append((rr*math.cos(a),rr*math.sin(a),z+.14*math.sin(4*a+k)))
+            zz=z+.10*math.sin(4*ang+k*.6)
+            vv.append((rr*math.cos(ang),rr*math.sin(ang),zz))
     for k in range(len(profile)-1):
         for i in range(N2):
-            a=k*N2+i;b=k*N2+(i+1)%N2;c=(k+1)*N2+(i+1)%N2;d=(k+1)*N2+i;ff.append((a,b,c,d))
+            a=k*N2+i; b=k*N2+(i+1)%N2
+            c=(k+1)*N2+(i+1)%N2; d=(k+1)*N2+i
+            ff.append((a,b,c,d))
     ff.append(tuple(range((len(profile)-1)*N2,len(profile)*N2)))
-    me=bpy.data.meshes.new("Layered floating rock mesh");me.from_pydata(vv,[],ff);me.materials.append(M["rock"]);me.materials.append(M["rock2"]);me.materials.append(M["rock3"])
-    ob=bpy.data.objects.new("Floating island | exposed geological cliffs",me);bpy.context.collection.objects.link(ob)
-    for p in me.polygons:p.material_index=random.choices([0,1,2],[.62,.29,.09])[0]
-    bevel=ob.modifiers.new("Weathered rock edges","BEVEL");bevel.width=.12;bevel.segments=2
-    # Strata bands follow the cliff contours in broken segments.
-    for z,rad in [(2.8,7.8),(1.2,7.0),(-.8,5.7),(-2.7,4.2)]:
-        for i in range(24):
-            a=math.tau*i/24
-            rr=rad*(1+.04*math.sin(5*a))
-            o=uv("Cliff | mineral outcrop",(rr*math.cos(a),rr*math.sin(a),z+.13*math.sin(3*a)),(.65,.34,.20),M["rock3"] if i%4==0 else M["rock2"],1)
-            o.rotation_euler[2]=a
-    # Hanging stone teeth beneath the island.
-    for i in range(13):
-        a=math.tau*i/13;r=random.uniform(2.6,6.2);z=random.uniform(-4.4,-2.3);h=random.uniform(1.0,3.2)
-        o=cone("Island underside | broken hanging shard",(r*math.cos(a),r*math.sin(a),z-h/2),random.uniform(.45,.9),.04,h,M["rock"],7);o.rotation_euler[1]=random.uniform(-.3,.3)
+    me=bpy.data.meshes.new("Layered cliff and pointed stone keel")
+    me.from_pydata(vv,[],ff)
+    for key in ("rock","rock2","rock3"): me.materials.append(M[key])
+    cliffs=bpy.data.objects.new("NEW ISLAND | sheer layered stone cliffs and pointed base",me)
+    bpy.context.collection.objects.link(cliffs)
+    for poly in me.polygons:
+        # Pale mineral bands are sparse and naturally stratified.
+        h=poly.center.z if poly.center else 0
+        poly.material_index=2 if (-1.5<h<2.8 and random.random()<.12) else (1 if random.random()<.34 else 0)
+    bevel=cliffs.modifiers.new("Weathered broken cliff edges","BEVEL")
+    bevel.width=.075; bevel.segments=2
+    bpy.ops.object.select_all(action="DESELECT"); cliffs.select_set(True); bpy.context.view_layer.objects.active=cliffs
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.012); bpy.ops.object.mode_set(mode="OBJECT")
+
+    # A few broken ledges make the cliff face read as real layered geology, not a smooth cone.
+    for z,rad in [(2.55,9.25),(1.15,8.85),(-.55,7.65),(-2.25,5.95),(-3.85,4.35)]:
+        for i in range(32):
+            ang=math.tau*i/32
+            rr=rad*(1+.025*math.sin(5*ang))
+            size=random.uniform(.38,.72)
+            o=uv("NEW ISLAND | fractured rock ledge",
+                 (rr*math.cos(ang),rr*math.sin(ang),z+.12*math.sin(3*ang)),
+                 (size,random.uniform(.22,.38),random.uniform(.16,.27)),
+                 M["rock3"] if i%7==0 else M["rock2"],1)
+            o.rotation_euler[2]=ang
+    # Small irregular stone teeth beneath the taper, without floating decorative chunks.
+    for i in range(10):
+        ang=math.tau*i/10
+        r=random.uniform(2.2,4.2); z=random.uniform(-4.9,-3.7); h=random.uniform(1.0,2.1)
+        o=cone("NEW ISLAND | underside rock tooth",
+               (r*math.cos(ang),r*math.sin(ang),z-h/2),
+               random.uniform(.35,.62),.025,h,M["rock"],7)
+        o.rotation_euler[1]=random.uniform(-.18,.18)
 
 def pine(x,y,s=1):
     base=4.4
