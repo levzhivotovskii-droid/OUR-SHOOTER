@@ -42,6 +42,7 @@ footer{text-align:center;color:#738a95;padding:30px 15px;font-size:11px;letter-s
 .ops-season{color:#d7e7e9}.ops-season i{color:#69e0d5;font-style:normal;padding:0 7px}.ops-live b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#72e5ae;box-shadow:0 0 12px #72e5ae;margin-right:6px}
 .ops-main{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;min-height:350px;align-items:center}.ops-copy{padding:25px 0 12px;max-width:570px}.ops-copy h1{font-size:clamp(43px,6vw,76px);letter-spacing:-3px;line-height:.88;margin:15px 0 18px;font-weight:1000}.ops-copy h1 em{font-style:normal;color:#6ce0d4;text-shadow:0 0 28px #68e0d544}.ops-copy p{color:#b4c7cc;max-width:390px;line-height:1.65}.ops-cta{display:flex;gap:10px;flex-wrap:wrap;margin:23px 0}.ops-meta{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid #6b8c9638;padding-top:14px}.ops-meta span{display:grid;gap:5px}.ops-meta small{font-size:9px;color:#78939e;letter-spacing:1.3px}.ops-meta b{font-size:11px;letter-spacing:.8px}.ops-green{color:#83e5b3}
 .ops-showcase{height:330px;position:relative;perspective:900px;transform-style:preserve-3d}.ops-platform{position:absolute;width:310px;height:95px;left:50%;bottom:16px;transform:translateX(-50%) rotateX(68deg);border:1px solid #7ae3d75c;border-radius:50%;background:radial-gradient(ellipse,#68dcd51c,#14242c 65%);box-shadow:0 0 35px #65ddd522}
+.blender-agent-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.ops-agent.css-agent-hidden{opacity:0;visibility:hidden}
 .ops-agent{position:absolute;width:150px;height:280px;left:50%;bottom:38px;transform:translateX(-50%) rotateY(-17deg);transform-style:preserve-3d;filter:drop-shadow(18px 22px 18px #0008);animation:agentFloat 5s ease-in-out infinite}
 .agent-body,.agent-head,.agent-helmet,.agent-visor,.agent-vest,.agent-arm,.agent-leg,.agent-backpack,.agent-neck{position:absolute;transform-style:preserve-3d}
 .agent-body{width:82px;height:105px;left:34px;top:93px;background:linear-gradient(100deg,#1b2b32,#62736e 42%,#263b42 75%,#101a21);clip-path:polygon(18% 0,82% 0,100% 20%,87% 100%,13% 100%,0 20%);border:1px solid #a4b7a3}
@@ -175,8 +176,41 @@ if(new URLSearchParams(location.search).get('reset')==='1'){
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 const $=id=>document.getElementById(id);
+
+function loadBlenderAgent(){
+ const host=document.querySelector('.ops-showcase');
+ if(!host || !window.WebGLRenderingContext) return;
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+ camera.position.set(3.2,-7.2,2.55);
+ camera.lookAt(0,0,1.38);
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.setClearColor(0x000000,0);
+ renderer.domElement.className='blender-agent-canvas';
+ host.prepend(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xbdeeff,0x17232c,2.1));
+ const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(3,-4,6);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x25d9e8,2.2);rim.position.set(-4,2,3);scene.add(rim);
+ const loader=new GLTFLoader();
+ loader.load('assets/models/our-shooter-agent.glb',gltf=>{
+  const model=gltf.scene;
+  model.position.set(0,0,0);
+  scene.add(model);
+  host.querySelector('.ops-agent')?.classList.add('css-agent-hidden');
+  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
+  resize();
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
+  const clock=new THREE.Clock();
+  const animate=()=>{requestAnimationFrame(animate);model.rotation.z=Math.sin(clock.elapsedTime*.55)*.035;renderer.render(scene,camera)};
+  animate();
+ },undefined,error=>console.warn('Blender agent GLB is not available yet:',error));
+}
+
 const weapons=[
  {id:'vanguard',name:'Vanguard AR-4',className:'ASSAULT',rarity:'common',label:'Универсальная платформа',color:0x9caeaa,accent:0x5bd9c9,shape:'rifle'},
  {id:'falcon',name:'Falcon SMG',className:'COMPACT',rarity:'common',label:'Лёгкий корпус и короткий профиль',color:0x6daaa3,accent:0x9df0dc,shape:'smg'},
@@ -471,6 +505,7 @@ function renderMissions(){
  $('missionList').innerHTML='';tasks.forEach(t=>{const d=document.createElement('div');d.className='mission';d.innerHTML='<div class="mission-top"><b>'+t.name+'</b><span class="muted">'+t.value+'/'+t.goal+'</span></div><div class="muted" style="font-size:12px">'+t.desc+' · '+t.reward+'</div><div class="progress"><span style="width:'+(t.value/t.goal*100)+'%"></span></div>'; $('missionList').append(d)});
 }
 refreshProfile();renderCases();renderMissions();
+loadBlenderAgent();
 ['quality','fps','shadows','sway'].forEach(k=>{const el=$(k);if(k==='quality'||k==='fps')el.value=settings[k];else el.checked=settings[k]});
 $('saveSettings').onclick=()=>{settings.quality=$('quality').value;settings.fps=$('fps').value;settings.shadows=$('shadows').checked;settings.sway=$('sway').checked;localStorage.os4Quality=settings.quality;localStorage.os4Fps=settings.fps;localStorage.os4Shadows=settings.shadows;localStorage.os4Sway=settings.sway;resizeWorld();$('settingsSaved').textContent='Сохранено ✓'};
 </script>
