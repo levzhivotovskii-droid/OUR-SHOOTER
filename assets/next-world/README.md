@@ -1,6 +1,6 @@
 # NEXT WORLD — Blender model pack
 
-Original stylized 3D assets exported from Blender as GLB for use in Unity or a browser-based 3D prototype.
+Original stylized 3D assets modeled in Blender and saved in two formats: editable native Blender projects (.blend) and game-ready GLB exports for Unity or a browser-based 3D prototype.
 
 ## Models
 
@@ -19,4 +19,4 @@ From the repository root:
 blender --background --python tools/blender/next_world_assets.py
 ```
 
-Files are written to `assets/next-world/models/`. The GitHub Actions workflow builds and commits the GLB exports automatically when the generator changes.
+Files are written to `assets/next-world/models/`. Each object has both a `.blend` project to edit in Blender and a `.glb` export to import into Unity. The GitHub Actions workflow builds and commits all twelve files automatically when the generator changes.
