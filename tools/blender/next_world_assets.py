@@ -118,9 +118,12 @@ def mesh(name, verts, faces, mat, smooth=False):
 
 def export_glb(filename):
     bpy.ops.object.select_all(action="SELECT")
+    # Keep an editable native Blender project beside every game-ready GLB.
+    blend_path=os.path.join(OUT,filename.replace(".glb",".blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,filename), export_format="GLB",
                               use_selection=True, export_apply=True, export_materials="EXPORT")
-    print("NEXT WORLD exported:",filename)
+    print("NEXT WORLD exported:",filename,"and",os.path.basename(blend_path))
 
 def hero():
     clear()
