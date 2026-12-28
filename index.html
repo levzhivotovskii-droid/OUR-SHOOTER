@@ -179,40 +179,10 @@ if(new URLSearchParams(location.search).get('reset')==='1'){
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 const $=id=>document.getElementById(id);
 
-function loadBlenderAgent(){
- const host=document.querySelector('.ops-showcase');
- if(!host || !window.WebGLRenderingContext) return;
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(32,1,.1,100);
- camera.position.set(3.2,-7.2,2.55);
- camera.lookAt(0,0,1.38);
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.setClearColor(0x000000,0);
- renderer.domElement.className='blender-agent-canvas';
- host.prepend(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xbdeeff,0x17232c,2.1));
- const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(3,-4,6);scene.add(key);
- const rim=new THREE.DirectionalLight(0x25d9e8,2.2);rim.position.set(-4,2,3);scene.add(rim);
- const loader=new GLTFLoader();
- loader.load('assets/models/our-shooter-agent.glb',gltf=>{
-  const model=gltf.scene;
-  model.position.set(0,0,0);
-  scene.add(model);
-  host.querySelector('.ops-agent')?.classList.add('css-agent-hidden');
-  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
-  resize();
-  if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
-  const clock=new THREE.Clock();
-  const animate=()=>{requestAnimationFrame(animate);model.rotation.z=Math.sin(clock.elapsedTime*.55)*.035;renderer.render(scene,camera)};
-  animate();
- },undefined,error=>console.warn('Blender agent GLB is not available yet:',error));
-}
+// GLB preview loader отключён, чтобы сбой дополнительной модели не блокировал интерфейс.
 
 const weapons=[
  {id:'vanguard',name:'Vanguard AR-4',className:'ASSAULT',rarity:'common',label:'Универсальная платформа',color:0x9caeaa,accent:0x5bd9c9,shape:'rifle'},
@@ -508,11 +478,23 @@ function renderMissions(){
  $('missionList').innerHTML='';tasks.forEach(t=>{const d=document.createElement('div');d.className='mission';d.innerHTML='<div class="mission-top"><b>'+t.name+'</b><span class="muted">'+t.value+'/'+t.goal+'</span></div><div class="muted" style="font-size:12px">'+t.desc+' · '+t.reward+'</div><div class="progress"><span style="width:'+(t.value/t.goal*100)+'%"></span></div>'; $('missionList').append(d)});
 }
 refreshProfile();renderCases();renderMissions();
-loadBlenderAgent();
+// CSS-модель персонажа остаётся видимой; интерфейс не зависит от загрузки GLB.
 ['quality','fps','shadows','sway'].forEach(k=>{const el=$(k);if(k==='quality'||k==='fps')el.value=settings[k];else el.checked=settings[k]});
 $('saveSettings').onclick=()=>{settings.quality=$('quality').value;settings.fps=$('fps').value;settings.shadows=$('shadows').checked;settings.sway=$('sway').checked;localStorage.os4Quality=settings.quality;localStorage.os4Fps=settings.fps;localStorage.os4Shadows=settings.shadows;localStorage.os4Sway=settings.sway;resizeWorld();$('settingsSaved').textContent='Сохранено ✓'};
 </script>
 <script>
-document.getElementById('openArmoryHome')?.addEventListener('click',()=>document.querySelector('[data-view="armory"]')?.click());
+// Резервная навигация: меню остаётся доступным даже при ошибке WebGL/Three.js.
+document.querySelectorAll('nav button[data-view]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id===button.dataset.view));
+  document.querySelectorAll('nav button').forEach(item=>item.classList.toggle('active',item===button));
+ });
+});
+[['openArmoryHome','armory'],['openMapHome','world'],['openCasesHome','cases'],['heroWorld','world'],['heroMatch','matchmaking'],['worldMatchBtn','matchmaking']].forEach(([buttonId,viewId])=>{
+ document.getElementById(buttonId)?.addEventListener('click',()=>{
+  document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id===viewId));
+  document.querySelectorAll('nav button').forEach(item=>item.classList.toggle('active',item.dataset.view===viewId));
+ });
+});
 </script>
 </body></html>
