@@ -193,13 +193,12 @@ def clouds():
 
 def build():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
-    # Bright, inhabited magical starter island, kept to roughly 20m across.
+    # Empty floating island: only the meadow crown and geological underside.
     M["grass"].diffuse_color=(.42,.62,.29,1)
     p=M["grass"].node_tree.nodes.get("Principled BSDF")
     p.inputs["Base Color"].default_value=(.30,.48,.19,1)
     p.inputs["Roughness"].default_value=.92
     M["grass2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.48,.66,.28,1)
-    M["rock"].diffuse_color=(.40,.43,.45,1)
     M["rock"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.24,.29,.32,1)
     M["rock2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.53,.48,.39,1)
     M["rock3"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.70,.65,.53,1)
@@ -210,53 +209,26 @@ def build():
         tex.noise_scale=1.8;tex.noise_depth=2
         dis=crown.modifiers.new("Gentle meadow variation","DISPLACE")
         dis.texture=tex;dis.strength=.045;dis.mid_level=.52
-        sub=crown.modifiers.get("Terrain smoothing")
-        if sub:sub.levels=1
-    # Small starter homestead and a magical shrine form the island's landmarks.
-    cabin()
-    magic_grove()
-    # Bright alpine trees, boulders and flower patches around the settlement.
-    for x,y,s in [(-7.0,2.4,.62),(-6.5,-4.8,.72),(1.0,7.0,.62),(7.0,-1.7,.58),(6.7,5.6,.55)]:
-        pine(x,y,s)
-    for x,y,s in [(-7.0,-1.0,.75),(1.0,-6.8,.65),(7.2,1.0,.55),(-1.0,7.0,.5)]:
-        rock_cluster(x,y,s)
-    flower_patch(-5.4,4.2)
-    flower_patch(1.0,-4.8)
-    flower_patch(6.2,-5.7)
-    waterfalls()
-    # A few small satellite rocks reinforce the floating-world silhouette.
-    for x,y,z,s in [(-13,2,-2.0,.72),(13,6,-1.6,.66),(8,-13,-2.4,.58),(-10,-11,-2.3,.52)]:
-        uv("Floating satellite | stone", (x,y,z),(1.7*s,1.45*s,.9*s),M["rock"],2)
-        uv("Floating satellite | green crown",(x,y,z+.56*s),(1.3*s,1.1*s,.22*s),M["grass2"],2)
-        for k in range(2):
-            a=k*math.pi
-            uv("Floating satellite | tiny crystal",(x+math.cos(a)*.5*s,y+math.sin(a)*.5*s,z+.92*s),(.13*s,.13*s,.36*s),M["crystal"],1)
-    # Clear, warm daylight: pale blue sky, soft shadows, no rain or storm.
     world=bpy.context.scene.world;world.use_nodes=True
     bg=world.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value=(.62,.80,.98,1)
-    bg.inputs["Strength"].default_value=.72
+    bg.inputs["Color"].default_value=(.62,.80,.98,1);bg.inputs["Strength"].default_value=.72
     bpy.ops.object.light_add(type="AREA",location=(-10,-8,24));light=bpy.context.object
-    light.name="Soft bright daylight";light.data.energy=4300
-    light.data.shape="DISK";light.data.size=24
+    light.name="Soft bright daylight";light.data.energy=4300;light.data.shape="DISK";light.data.size=24
     light.rotation_euler=(math.radians(18),0,math.radians(-18))
-    bpy.ops.object.light_add(type="SUN",location=(0,0,18))
-    sun=bpy.context.object;sun.name="Warm clear-day sun";sun.data.energy=2.2
+    bpy.ops.object.light_add(type="SUN",location=(0,0,18));sun=bpy.context.object
+    sun.name="Warm clear-day sun";sun.data.energy=2.2
     sun.rotation_euler=(math.radians(24),math.radians(-18),math.radians(-28))
     bpy.ops.object.camera_add(location=(28,-36,23));cam=bpy.context.object
     direction=Vector((0,0,-.25))-cam.location
     cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=55
     scene=bpy.context.scene;scene.camera=cam;scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=1600;scene.render.resolution_y=1200;scene.render.resolution_percentage=100
-    scene.view_settings.view_transform="AgX"
-    scene.render.image_settings.file_format="PNG"
+    scene.view_settings.view_transform="AgX";scene.render.image_settings.file_format="PNG"
     scene.render.filepath=os.path.join(ROOT,"assets","next-world","previews","floating-island.png")
-    blend=os.path.join(OUT,"next-world-floating-island.blend")
-    glb=os.path.join(OUT,"next-world-floating-island.glb")
+    blend=os.path.join(OUT,"next-world-floating-island.blend");glb=os.path.join(OUT,"next-world-floating-island.glb")
     os.makedirs(os.path.dirname(scene.render.filepath),exist_ok=True)
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.wm.save_as_mainfile(filepath=blend)
+    bpy.ops.object.select_all(action="SELECT");bpy.ops.wm.save_as_mainfile(filepath=blend)
     bpy.ops.render.render(write_still=True)
     bpy.ops.export_scene.gltf(filepath=glb,export_format="GLB",use_selection=True,export_apply=True,export_materials="EXPORT")
-    print("BRIGHT MAGICAL 20M STARTER ISLAND READY",blend,glb,scene.render.filepath)
+    print("EMPTY BRIGHT 20M FLOATING ISLAND READY",blend,glb,scene.render.filepath)
 if __name__=="__main__":build()
