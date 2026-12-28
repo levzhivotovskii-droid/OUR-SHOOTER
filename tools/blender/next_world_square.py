@@ -105,6 +105,101 @@ def shop(name,x,y,facade,sign,w=5.8):
     for dx in (-w*.25,w*.25):
         cube(name+" | upper window",(x+dx,front,3.15),(.72,.08,.42),M["glass"],.02)
 
+
+def ornate_square_details():
+    # A second art pass: architectural trim, readable storefronts, street life,
+    # and small-scale details that make the plaza feel authored rather than block-built.
+    for name,x,y,facade,sign,w in [
+        ("Harbor Cafe",-8,13,M["teal"],"CAFE",5.8),
+        ("Artisan Gallery",8,13,M["cream"],"GALLERY",5.8),
+        ("Style Atelier",-13,0,M["coral"],"STYLE",5.8),
+        ("Maker Workshop",13,0,M["mint"],"CREATE",5.8)]:
+        front=y-2.055 if y>0 else y+2.055
+        # Stone corner pilasters and continuous carved cornices.
+        for dx in (-w*.49,w*.49):
+            cube(name+" | carved corner pilaster",(x+dx,front-.10,1.82),(.22,.22,3.55),M["cream"],.035)
+            cube(name+" | pilaster capital",(x+dx,front-.18,3.48),(.38,.28,.16),M["metal"],.025)
+            cube(name+" | pilaster base",(x+dx,front-.18,.28),(.38,.28,.22),M["metal"],.025)
+        cube(name+" | carved upper cornice",(x,front-.12,3.72),(w+.28,.28,.16),M["metal"],.035)
+        cube(name+" | lower string course",(x,front-.13,2.88),(w+.12,.20,.10),M["cream"],.02)
+        # Recessed display-window mullions and transom.
+        for dx in (-w*.30,-w*.10,w*.10,w*.30):
+            cube(name+" | window mullion",(x+dx,front-.12,1.62),(.055,.10,1.30),M["wood2"],.012)
+        cube(name+" | window transom",(x,front-.13,2.05),(w*.60,.10,.065),M["metal"],.012)
+        # A small illuminated lantern on either side of the entrance.
+        for dx in (-w*.43,w*.43):
+            cube(name+" | lantern bracket",(x+dx,front-.32,2.55),(.12,.42,.09),M["metal"],.02)
+            uv(name+" | warm wall lantern",(x+dx,front-.47,2.34),(.13,.12,.19),M["glow"])
+            cone(name+" | lantern cap",(x+dx,front-.47,2.55),.20,.04,.16,M["metal"])
+        # Flower boxes under the broad display window.
+        cube(name+" | window flower box",(x,front-.24,.82),(w*.57,.34,.22),M["wood"],.04)
+        for i in range(9):
+            fx=x-w*.25+i*w*.0625
+            uv(name+" | window box foliage",(fx,front-.26,.99),(.17,.13,.12),M["leaf2"],True)
+            if i%2==0: uv(name+" | window box blossom",(fx,front-.29,1.08),(.075,.075,.07),M["coral"])
+        # Roofline brackets and small terracotta ridge caps.
+        for dx in (-w*.36,-w*.18,0,w*.18,w*.36):
+            cube(name+" | roof corbel",(x+dx,y,3.68),(.12,3.75,.12),M["metal"],.018)
+    # Clock tower receives a proper base, corner stones, and four-sided clock detailing.
+    for dx in (-1.82,1.82):
+        cube("Clock tower | vertical limestone quoin",(dx,9.94,5.95),(.22,.20,7.65),M["metal"],.035)
+        for z in (2.35,3.35,4.55,5.25,7.45):
+            cube("Clock tower | quoin joint",(dx,9.81,z),(.32,.12,.075),M["cream"],.012)
+    for z in (4.28,7.82):
+        cube("Clock tower | wraparound moulding",(0,12,z),(4.38,4.32,.13),M["metal"],.025)
+    # Side-facing clock makes the landmark readable from more approaches.
+    cyl("Clock east bronze bezel",(1.68,12,6.0),.78,.14,M["metal"],48).rotation_euler[1]=math.pi/2
+    cyl("Clock east ivory face",(1.77,12,6.0),.66,.07,M["white"],48).rotation_euler[1]=math.pi/2
+    for i in range(12):
+        a=i*math.tau/12
+        uv("Clock east hour marker",(1.82,12+.53*math.sin(a),6+.53*math.cos(a)),(.025,.04,.04),M["dark"])
+    # Radial paving medallion around the fountain and brass border lines.
+    for radius in (4.05,4.22,6.15,6.28):
+        bpy.ops.mesh.primitive_torus_add(major_radius=radius,minor_radius=.035,major_segments=96,minor_segments=8,location=(0,0,.105))
+        finish(bpy.context.object,M["metal"],0)
+    for x in (-16.35,16.35):
+        cube("Square perimeter brass edging",(x,0,.08),(.10,32,.08),M["metal"],.015)
+    for y in (-16.35,16.35):
+        cube("Square perimeter brass edging",(0,y,.08),(32,.10,.08),M["metal"],.015)
+    # Decorative bollards and chains guide the approaches without blocking movement.
+    for x in (-4.2,4.2):
+        for y in (-14,-11,-8,-5):
+            cyl("Entry brass bollard",(x,y,.52),.13,.95,M["metal"],20)
+            uv("Entry bollard cap",(x,y,1.02),(.17,.17,.12),M["glow"])
+    # Extra planting beds with varied foliage and colorful seasonal flowers.
+    for x,y in [(-14,-12),(14,-12),(-14,12),(14,12)]:
+        cube("Corner garden stone curb",(x,y,.20),(3.1,2.0,.32),M["cream"],.10)
+        cube("Corner garden soil",(x,y,.39),(2.82,1.72,.12),M["grass"],.04)
+        for i in range(11):
+            fx=x-1.15+i*.23
+            uv("Corner garden shrub",(fx,y,.72),(.24,.25,.38),M["leaf"],True)
+            if i%2==0:
+                uv("Corner garden flower",(fx,y-.10,1.02),(.12,.12,.12),M["coral"])
+    # Direction signs, street-name plaques, and a public notice board.
+    cube("Wayfinding post",(0,-11,1.55),(.13,.13,2.8),M["metal"],.025)
+    for z,label in ((2.48,"CAFE  →"),(1.95,"← GALLERY")):
+        cube("Wayfinding enamel sign",(0,-11,z),(1.85,.13,.38),M["teal"],.045)
+        text(label,(-.78,-11.09,z-.08),.18,M["white"])
+    cube("Square notice board frame",(-10,10,1.75),(1.65,.18,2.15),M["wood"],.06)
+    cube("Square notice board face",(-10,9.89,1.78),(1.38,.05,1.82),M["cream"],.025)
+    text("TOWN\nNOTES",(-10.57,9.84,2.05),.22,M["dark"])
+    # A little café terrace: round tables, stools, and parasols.
+    for tx in (-10.5,-6.0):
+        ty=8.5
+        cyl("Cafe terrace table pedestal",(tx,ty,.62),.09,.95,M["metal"],16)
+        cyl("Cafe terrace round tabletop",(tx,ty,1.12),.68,.13,M["wood2"],40)
+        for a in range(4):
+            ang=a*math.tau/4
+            sx=tx+1.05*math.cos(ang); sy=ty+1.05*math.sin(ang)
+            cyl("Cafe terrace stool seat",(sx,sy,.68),.30,.13,M["wood"],24)
+            cyl("Cafe terrace stool leg",(sx,sy,.36),.055,.58,M["metal"],12)
+        cyl("Cafe parasol pole",(tx,ty,2.05),.045,1.8,M["metal"],12)
+        cone("Cafe parasol canopy",(tx,ty,2.92),1.05,.10,.62,M["coral"])
+    # Small paving studs at the cardinal points of the plaza compass.
+    for a in range(0,360,15):
+        ang=math.radians(a)
+        uv("Compass brass stud",(5.55*math.cos(ang),5.55*math.sin(ang),.12),(.055,.055,.045),M["metal"])
+
 def main():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
     # Large paved square, individually laid stone blocks.
@@ -174,7 +269,7 @@ def main():
         cube("Welcome arch pillar",(x,-15,1.9),(.48,.58,3.8),M["cream"],.06)
     cube("Welcome arch lintel",(0,-15,3.85),(6.5,.65,.52),M["teal"],.07)
     text("NEXT WORLD",(-2.05,-15.36,3.76),.52,M["white"])
-    # Soft studio daylight, orthographic hero camera and ambient world.
+    # Second high-detail art pass: facade trim, terrace props, gardens, and inlays.\n    ornate_square_details()\n    # Soft studio daylight, orthographic hero camera and ambient world.
     world=bpy.context.scene.world
     world.use_nodes=True;world.node_tree.nodes["Background"].inputs["Color"].default_value=(.24,.32,.38,1)
     world.node_tree.nodes["Background"].inputs["Strength"].default_value=.55
