@@ -42,13 +42,14 @@ jobs:
         run: |
           test -s assets/next-world/models/next-world-floating-island.glb
           test -s assets/next-world/models/next-world-floating-island.blend
+          test -s assets/next-world/previews/floating-island.png
           find assets/next-world/models -maxdepth 1 \( -name '*.glb' -o -name '*.blend' \) -printf '%f %s bytes\n'
 
       - name: Commit generated models
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets/next-world/models/
+          git add -A assets/next-world/models/ assets/next-world/previews/
           if git diff --cached --quiet; then
             echo "No model changes."
           else
