@@ -75,7 +75,7 @@ renderer.domElement.addEventListener('touchend',()=>drag=null);
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true};const off=()=>keys[k]=false;b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
-document.getElementById('reset').onclick=()=>{camera.position.set(0,6.2,15.2);yaw=0;pitch=0};
+document.getElementById('reset').onclick=()=>{camera.position.set(0,6.4,19.5);yaw=0;pitch=0};
 
 let buildCount=0,landCount=1;
 const prices={tree:25,magicTree:60,house:100,crystal:40,tower:130,expand:120};
@@ -90,7 +90,7 @@ document.getElementById("shopClose").onclick=()=>shop.style.display="none";
 const spots=[[-4.8,-3.6],[-2.2,-5],[1,-5.2],[4.4,-3.5],[-5,.2],[-2.3,2.4],[1.2,3.8],[4.6,1.8],[-.4,-1.2],[2.5,-.5]];
 let objectCount=0;
 function nextSpot(){const p=spots[objectCount++%spots.length];return{x:p[0],z:p[1]}}
-function mat(c,r=.8,m=0,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e?.65:0})}
+function mat(c,r=.8,m=0,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e ? .65 : 0})}
 function mesh(geo,ma,g,p,rot){const o=new THREE.Mesh(geo,ma);o.position.set(...p);if(rot)o.rotation.set(...rot);o.castShadow=o.receiveShadow=true;g.add(o);return o}
 function addTree(x,z,magic=false){
  const g=new THREE.Group();g.position.set(x,4.2,z);const bark=mat(0x765034),leaf=magic?[mat(0x28a985,.48,0,0x08765b),mat(0x4bd4a8,.4,0,0x159b75),mat(0x9af2d0,.32,0,0x36bd91)]:[mat(0x245d38),mat(0x347b45),mat(0x579b55)];
