@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OUR SHOOTER</title>
+<style>
+:root{--bg:#090d13;--panel:#111a24;--line:#263746;--cyan:#54d7d0;--muted:#91a4b4;--gold:#e8bd65}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 20%,#1a3540 0,#0b121a 42%,#070a0f 100%);color:#eef5f7;font:15px system-ui,Arial;min-height:100vh}
+header{height:68px;border-bottom:1px solid #263746;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;background:#080d13dd}
+.logo{font-weight:900;letter-spacing:3px;font-size:21px}.logo b{color:var(--cyan)}.profile{color:var(--muted)}
+main{display:grid;grid-template-columns:220px 1fr;gap:22px;max-width:1300px;margin:28px auto;padding:0 22px}
+nav,.panel{background:#101923dd;border:1px solid var(--line);border-radius:12px}
+nav{padding:14px;height:max-content}nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#aabac4;padding:14px;border-radius:8px;cursor:pointer;font:inherit}nav button.active,nav button:hover{background:#1b303a;color:var(--cyan)}
+.content{min-width:0}.hero{padding:26px 28px;border:1px solid #31515b;border-radius:14px;background:linear-gradient(110deg,#17313b,#14202b 65%,#1b2b30);display:flex;justify-content:space-between;align-items:center;gap:15px}
+h1{font-size:clamp(28px,5vw,48px);margin:0;letter-spacing:2px}.sub{color:#a6bbc4;margin-top:8px}.tag{color:var(--gold);letter-spacing:2px;font-size:12px}
+.btn{background:var(--cyan);color:#071315;border:0;border-radius:8px;padding:13px 22px;font-weight:900;cursor:pointer}.btn.secondary{background:#263b47;color:#e8f1f3;border:1px solid #45606c}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.panel{padding:18px}.panel h3{margin:0 0 8px}.muted{color:var(--muted)}.big{font-size:24px;font-weight:800;color:var(--cyan)}
+#game{display:none;margin-top:16px}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.arena{height:min(58vh,470px);min-height:300px;position:relative;overflow:hidden;border:1px solid #42616a;border-radius:12px;background:linear-gradient(#192d38 0%,#263d42 58%,#17262b 58%,#0e171c 100%);cursor:crosshair}
+.arena:before{content:"";position:absolute;inset:58% 0 0;background:repeating-linear-gradient(90deg,transparent 0 70px,#34464a 71px 72px),repeating-linear-gradient(0deg,transparent 0 45px,#34464a 46px 47px);opacity:.5}
+.target{position:absolute;width:48px;height:68px;border-radius:48% 48% 20% 20%;background:linear-gradient(90deg,#d9b477,#f1d29a,#a77b48);border:3px solid #6f563c;box-shadow:0 5px 15px #0008;transform:translate(-50%,-50%);cursor:crosshair}
+.target:before{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#e8c99a;border:2px solid #735b42;top:-21px;left:8px}.target:after{content:"";position:absolute;left:20px;top:3px;height:50px;border-left:2px solid #806342}
+.cross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none}.cross:before,.cross:after{content:"";position:absolute;background:#fff}.cross:before{width:2px;height:26px;left:12px}.cross:after{height:2px;width:26px;top:12px}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted)}.stats strong{color:white}
+.view{display:none}.view.active{display:block}
+.skin{display:inline-block;padding:12px;margin:6px;border:1px solid var(--line);border-radius:8px;background:#17242d}
+select{background:#17242d;color:white;border:1px solid #3a5260;padding:9px;border-radius:7px}
+footer{text-align:center;color:#71838e;padding:30px;font-size:12px}
+@media(max-width:700px){main{grid-template-columns:1fr;margin:14px auto;padding:0 12px}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;padding:10px}.hero{align-items:flex-start;flex-direction:column}.tiles{grid-template-columns:1fr}.profile{font-size:12px}}
+</style></head>
+<body>
+<header><div class="logo">OUR <b>SHOOTER</b></div><div class="profile">Игрок: Новичок　·　Уровень <span id="level">1</span>　·　🪙 <span id="coins">500</span></div></header>
+<main><nav>
+<button class="active" data-view="home">⌂　Главная</button><button data-view="armory">▣　Арсенал</button><button data-view="skins">◈　Персонажи</button><button data-view="missions">☷　Задания</button><button data-view="settings">⚙　Настройки</button>
+</nav><section class="content">
+<div class="view active" id="home"><div class="hero"><div><div class="tag">СЕЗОН 01 · ПРОТОТИП</div><h1>ТВОЯ ИГРА.<br>ТВОИ ПРАВИЛА.</h1><div class="sub">Тренируйся, открывай снаряжение и повышай уровень.</div></div><button class="btn" id="play">НАЧАТЬ ТРЕНИРОВКУ　→</button></div>
+<div class="tiles"><div class="panel"><div class="muted">УРОВЕНЬ ИГРОКА</div><div class="big" id="lvlcard">01</div><div class="muted">Продолжай тренироваться</div></div><div class="panel"><div class="muted">МОНЕТЫ</div><div class="big" id="coincard">500</div><div class="muted">Игровая валюта</div></div><div class="panel"><div class="muted">СЕГОДНЯ</div><div class="big" id="bestcard">0</div><div class="muted">Попаданий в тренировке</div></div></div>
+<div class="panel" style="margin-top:14px"><h3>Операция: Полигон</h3><p class="muted">Проверь точность в безопасном игровом тире. Наведи курсор или коснись мишени, чтобы набрать очки.</p></div>
+<div id="game" class="panel"><div class="gamehead"><div><b>ТРЕНИРОВОЧНЫЙ ПОЛИГОН</b><div class="muted">Попадания: <span id="hits">0</span> · Время: <span id="timer">30</span>с</div></div><button class="btn secondary" id="exit">В меню</button></div><div class="arena" id="arena"><div class="cross"></div></div><p class="muted">Игровая тренировка — нажимай на появляющиеся мишени. Раунд длится 30 секунд.</p></div></div>
+<div class="view" id="armory"><div class="panel"><div class="tag">КОЛЛЕКЦИЯ</div><h2>АРСЕНАЛ</h2><p class="muted">Выбери вымышленное игровое снаряжение.</p><div class="tiles"><div class="skin">Vanguard AR-4<br><small class="muted">Штурмовой класс</small></div><div class="skin">Falcon SMG<br><small class="muted">Лёгкий класс</small></div><div class="skin">Mammoth 12<br><small class="muted">Тяжёлый класс</small></div><div class="skin">Spectre DMR<br><small class="muted">Точный класс</small></div><div class="skin">Raven Sidearm<br><small class="muted">Дополнительный класс</small></div><div class="skin">Ember Carbine<br><small class="muted">Универсальный класс</small></div></div></div></div>
+<div class="view" id="skins"><div class="panel"><div class="tag">ВНЕШНИЙ ВИД</div><h2>ПЕРСОНАЖИ</h2><p class="muted">Выбери оформление персонажа. Это косметические игровые образы.</p><div id="skinlist"></div><p id="skinmsg" class="muted">Выбран образ: Стартовый</p></div></div>
+<div class="view" id="missions"><div class="panel"><div class="tag">ЕЖЕДНЕВНЫЕ ЦЕЛИ</div><h2>ЗАДАНИЯ</h2><p>◎ Пройди одну тренировку — <b>+50 XP</b></p><p>◎ Попади по 10 мишеням — <b>+100 XP</b></p><p class="muted">Награды сохраняются в этом браузере.</p></div></div>
+<div class="view" id="settings"><div class="panel"><div class="tag">ПРОИЗВОДИТЕЛЬНОСТЬ</div><h2>НАСТРОЙКИ</h2><p>Качество графики　<select id="quality"><option>Высокое</option><option>Среднее</option><option>Низкое</option></select></p><p>Целевой FPS　<select id="fps"><option>60</option><option>30</option></select></p><p>Разрешение　<select id="resolution"><option>Авто</option><option>Умеренное</option></select></p><label><input type="checkbox" id="shadows" checked> Динамические тени</label><br><br><label><input type="checkbox" id="effects" checked> Дополнительные эффекты</label><p><button class="btn secondary" id="save">Сохранить настройки</button> <span class="muted" id="saved"></span></p></div></div>
+</section></main><footer>OUR SHOOTER · Браузерный прототип · Прогресс хранится на этом устройстве</footer>
+<script>
+const $=id=>document.getElementById(id);let coins=Number(localStorage.osCoins||500),level=Number(localStorage.osLevel||1),best=Number(localStorage.osBest||0),hits=0,seconds=30,tick=null,spawn=null;
+function refresh(){$('coins').textContent=coins;$('coincard').textContent=coins;$('level').textContent=level;$('lvlcard').textContent=String(level).padStart(2,'0');$('bestcard').textContent=best}
+refresh();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.view).classList.add('active')});
+['quality','fps','resolution','shadows','effects'].forEach(id=>{let v=localStorage['os'+id];if(v!==null){if($(id).type==='checkbox')$(id).checked=v==='true';else $(id).value=v}});
+$('save').onclick=()=>{['quality','fps','resolution','shadows','effects'].forEach(id=>localStorage['os'+id]=$(id).type==='checkbox'?$(id).checked:$(id).value);$('saved').textContent='Сохранено ✓'};
+const skins=['Стартовый','Полярный','Неон','Пустынный','Теневой','Кибер'];skins.forEach((s,i)=>{let b=document.createElement('button');b.className='skin';b.textContent=s;b.onclick=()=>{localStorage.osSkin=s;$('skinmsg').textContent='Выбран образ: '+s};$('skinlist').appendChild(b)});$('skinmsg').textContent='Выбран образ: '+(localStorage.osSkin||'Стартовый');
+function target(){let a=$('arena'),t=document.createElement('div');t.className='target';t.style.left=(8+Math.random()*84)+'%';t.style.top=(22+Math.random()*58)+'%';t.onclick=e=>{e.stopPropagation();hits++;$('hits').textContent=hits;t.remove();if(hits%5===0){coins+=25;localStorage.osCoins=coins;refresh()}};a.appendChild(t);setTimeout(()=>t.remove(),1500)}
+function end(){clearInterval(tick);clearInterval(spawn);$('arena').querySelectorAll('.target').forEach(t=>t.remove());$('game').style.display='none';if(hits>best){best=hits;localStorage.osBest=best}if(hits>=10){level++;localStorage.osLevel=level;coins+=50;localStorage.osCoins=coins}refresh();alert('Раунд завершён! Попаданий: '+hits+'. Прогресс сохранён.')}
+$('play').onclick=()=>{document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('home').classList.add('active');$('game').style.display='block';hits=0;seconds=30;$('hits').textContent=0;$('timer').textContent=30;target();spawn=setInterval(target,850);tick=setInterval(()=>{seconds--;$('timer').textContent=seconds;if(seconds<=0)end()},1000);$('game').scrollIntoView({behavior:'smooth'})};
+$('exit').onclick=()=>{if(tick)end()};
+</script></body></html>
