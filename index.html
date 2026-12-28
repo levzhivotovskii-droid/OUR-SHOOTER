@@ -30,17 +30,49 @@ select{background:#142934;color:white;border:1px solid #45616d;border-radius:8px
 footer{text-align:center;color:#738a95;padding:30px 15px;font-size:11px;letter-spacing:1px}
 @media(max-width:940px){.weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:1fr}.case-layout{grid-template-columns:1fr}}
 @media(max-width:680px){header{height:60px;padding:0 12px}.logo{font-size:17px}.profilebar{gap:7px;font-size:11px}main{display:block;margin:11px auto;padding:0 9px}nav{position:sticky;top:60px;z-index:12;display:flex;overflow:auto;gap:3px;padding:6px;margin-bottom:12px}nav button{white-space:nowrap;display:flex;width:auto;padding:10px 11px;font-size:12px}nav button .ico{width:auto}.hero{padding:22px;min-height:0;display:block}.hero-actions{display:flex;min-width:0;margin-top:17px;flex-wrap:wrap}.hero-actions .btn{flex:1}.cards3{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:12px 9px}.stat strong{font-size:21px}.stat .label{font-size:9px}.stat small{font-size:9px}.mode-grid,.map-choice{grid-template-columns:1fr}.mode-card{display:flex;align-items:center;gap:12px}.mode-icon{margin:0!important}.weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.weapon-card{padding:8px}.weapon-card canvas{height:112px}.weapon-card h3{font-size:12px}.weapon-card .desc{font-size:10px}.scene-frame canvas{height:58vh;min-height:350px}.scene-bottom{bottom:9px}.scene-top{left:8px;right:8px;top:8px}.scene-chip{font-size:9px;padding:7px}.map-controls{display:flex}.mobile-tag{display:inline-flex}.reward-choices{gap:5px}.reward-choice{font-size:10px;padding:5px}.reward-choice canvas{height:54px}.profile-panel{grid-template-columns:80px 1fr}.avatar{width:76px;height:76px}.viewhead{align-items:flex-start;flex-direction:column}}
+
+/* OPERATION HQ — original tactical 3D-inspired lobby */
+.ops-home{min-height:440px;position:relative;overflow:hidden;border:1px solid #3b5964;border-radius:17px;background:linear-gradient(112deg,#101d28 0%,#172b35 48%,#101821 100%);box-shadow:0 22px 65px #0007;padding:22px 25px 14px}
+.ops-backdrop{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 74% 44%,#4a7b7933,transparent 35%),linear-gradient(120deg,transparent 45%,#6be3d512 100%)}
+.ops-grid{position:absolute;inset:30% -10% -50% 30%;transform:perspective(360px) rotateX(62deg);transform-origin:top;background-image:linear-gradient(#7bd8d522 1px,transparent 1px),linear-gradient(90deg,#7bd8d522 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(transparent,#000)}
+.ops-orbit{position:absolute;border:1px solid #83d8d51c;border-radius:50%;width:410px;height:410px;right:4%;top:3%;transform:rotateX(67deg) rotateZ(-20deg);box-shadow:0 0 0 22px #83d8d508,0 0 0 55px #83d8d506}
+.orbit-b{width:300px;height:300px;right:11%;top:15%;transform:rotateX(67deg) rotateZ(35deg)}
+.ops-light{position:absolute;width:280px;height:280px;right:12%;top:12%;background:#71e6d51b;filter:blur(75px)}
+.ops-topline,.ops-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;color:#8da7b1;font-size:10px;letter-spacing:1.6px;font-weight:900}
+.ops-season{color:#d7e7e9}.ops-season i{color:#69e0d5;font-style:normal;padding:0 7px}.ops-live b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#72e5ae;box-shadow:0 0 12px #72e5ae;margin-right:6px}
+.ops-main{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;min-height:350px;align-items:center}.ops-copy{padding:25px 0 12px;max-width:570px}.ops-copy h1{font-size:clamp(43px,6vw,76px);letter-spacing:-3px;line-height:.88;margin:15px 0 18px;font-weight:1000}.ops-copy h1 em{font-style:normal;color:#6ce0d4;text-shadow:0 0 28px #68e0d544}.ops-copy p{color:#b4c7cc;max-width:390px;line-height:1.65}.ops-cta{display:flex;gap:10px;flex-wrap:wrap;margin:23px 0}.ops-meta{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid #6b8c9638;padding-top:14px}.ops-meta span{display:grid;gap:5px}.ops-meta small{font-size:9px;color:#78939e;letter-spacing:1.3px}.ops-meta b{font-size:11px;letter-spacing:.8px}.ops-green{color:#83e5b3}
+.ops-showcase{height:330px;position:relative;perspective:900px;transform-style:preserve-3d}.ops-platform{position:absolute;width:310px;height:95px;left:50%;bottom:16px;transform:translateX(-50%) rotateX(68deg);border:1px solid #7ae3d75c;border-radius:50%;background:radial-gradient(ellipse,#68dcd51c,#14242c 65%);box-shadow:0 0 35px #65ddd522}
+.ops-agent{position:absolute;width:150px;height:280px;left:50%;bottom:38px;transform:translateX(-50%) rotateY(-17deg);transform-style:preserve-3d;filter:drop-shadow(18px 22px 18px #0008);animation:agentFloat 5s ease-in-out infinite}
+.agent-body,.agent-head,.agent-helmet,.agent-visor,.agent-vest,.agent-arm,.agent-leg,.agent-backpack,.agent-neck{position:absolute;transform-style:preserve-3d}
+.agent-body{width:82px;height:105px;left:34px;top:93px;background:linear-gradient(100deg,#1b2b32,#62736e 42%,#263b42 75%,#101a21);clip-path:polygon(18% 0,82% 0,100% 20%,87% 100%,13% 100%,0 20%);border:1px solid #a4b7a3}
+.agent-vest{width:72px;height:77px;left:39px;top:108px;background:repeating-linear-gradient(90deg,#52645b 0 12px,#273a3b 13px 17px);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);border:2px solid #82948a}
+.agent-head{width:48px;height:58px;left:51px;top:41px;border-radius:40% 40% 45% 45%;background:linear-gradient(90deg,#9b8068,#d0b393 48%,#786653)}
+.agent-helmet{width:64px;height:38px;left:43px;top:30px;border-radius:55% 55% 18% 18%;background:linear-gradient(120deg,#9aa99a,#455d58 65%,#1d3035);border:2px solid #a8b7a0}
+.agent-visor{width:48px;height:15px;left:51px;top:65px;background:linear-gradient(90deg,#182c35,#5bd4ca,#20363e);border:1px solid #8ce9df;box-shadow:0 0 13px #5fe0d477}
+.agent-neck{width:24px;height:17px;left:63px;top:88px;background:#776956}
+.agent-arm{width:25px;height:93px;top:105px;border-radius:12px;background:linear-gradient(90deg,#25373b,#78877a,#293a3e)}
+.arm-left{left:20px;transform:rotate(12deg)}.arm-right{right:13px;transform:rotate(-25deg)}
+.agent-leg{width:31px;height:94px;top:188px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#18272e,#56645e,#1a2930)}
+.leg-left{left:39px;transform:rotate(3deg)}.leg-right{left:81px;transform:rotate(-4deg)}
+.agent-backpack{width:31px;height:76px;left:104px;top:111px;border-radius:9px;background:linear-gradient(90deg,#182a30,#52665e,#1b2d32);border:2px solid #71857b}
+.ops-weapon{position:absolute;width:170px;height:18px;left:53%;top:53%;transform:rotate(-23deg);background:linear-gradient(#a7b6ac,#273b42 35%,#0e1a20 75%,#647b77);border:1px solid #9aaca3;border-radius:4px;box-shadow:0 0 12px #0008}
+.ops-weapon:before{content:"";position:absolute;width:46px;height:24px;left:35px;top:-5px;background:linear-gradient(90deg,#1c3035,#73867b,#1b2b31);border-radius:4px}.ops-weapon:after{content:"";position:absolute;width:12px;height:35px;left:85px;top:8px;background:#1a292d;transform:rotate(12deg);border-radius:2px}.ops-weapon span{position:absolute;width:40px;height:8px;right:-30px;top:4px;background:#26383e}
+.ops-label{position:absolute;color:#8aa8af;font-size:9px;letter-spacing:2px;border-left:2px solid #6ce0d4;padding-left:8px}.label-a{right:2%;top:22%}.label-b{left:2%;bottom:27%}
+.ops-bottom{border-top:1px solid #63808a38;padding-top:11px;margin-top:3px;font-size:9px}
+@keyframes agentFloat{0%,100%{transform:translateX(-50%) translateY(0) rotateY(-17deg)}50%{transform:translateX(-50%) translateY(-7px) rotateY(-10deg)}}
+.ops-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.ops-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ops-tile{min-height:125px;text-align:left;padding:16px;border:1px solid #38515c;border-radius:12px;color:#edf8f7;background:#13242e;display:flex;flex-direction:column;justify-content:space-between;transition:.2s;position:relative;overflow:hidden}.ops-tile:after{content:"";position:absolute;width:140px;height:140px;border:1px solid #75dcd522;border-radius:50%;right:-30px;bottom:-75px;box-shadow:0 0 0 18px #75dcd50a}.ops-tile:hover{transform:translateY(-3px);border-color:#6ce0d4}.ops-tile span,.ops-tile small{font-size:9px;letter-spacing:1.5px;color:#8faab3}.ops-tile b{font-size:22px;letter-spacing:1px}.tile-map{background:linear-gradient(125deg,#203d43,#13232d)}.tile-case{background:linear-gradient(125deg,#413522,#1a2730)}.tile-armory{background:linear-gradient(125deg,#26394b,#14232d)}
+@media(max-width:680px){.ops-home{padding:15px;min-height:0}.ops-main{grid-template-columns:1fr;min-height:0}.ops-copy{padding:28px 0 0}.ops-copy h1{font-size:49px}.ops-showcase{height:260px;order:-1;max-width:360px;width:100%;margin:auto}.ops-agent{transform:translateX(-50%) scale(.82) rotateY(-17deg);transform-origin:bottom center}.ops-weapon{top:48%;left:53%}.ops-meta{gap:13px}.ops-bottom{font-size:8px}.ops-stats{gap:7px}.ops-stats .stat{padding:11px 8px}.ops-tiles{grid-template-columns:1fr}.ops-tile{min-height:95px}.label-a{right:0}.label-b{left:0}}
+
 </style>
 </head>
 <body>
 <script>
-/* OUR SHOOTER: reset the local profile once for each published game build. */
-(()=>{
- const BUILD_VERSION='recruit-reset-2026-12-29-v2';
- const VERSION_KEY='osBuildVersion';
- if(localStorage.getItem(VERSION_KEY)!==BUILD_VERSION){
-  ['osCoins','osLevel','osBest','osSkin','os3Coins','os3Level','os3Items','os3CaseUsed','os3Matches','os4Coins','os4Level','os4Owned','os4Opened','os4Matches','os4Selected','os4CaseState','os4XP','os4Missions'].forEach(k=>localStorage.removeItem(k));
-  localStorage.setItem(VERSION_KEY,BUILD_VERSION);
+<script>
+/* Reset game progress exactly once per deployed build. */
+(()=>{const BUILD_VERSION='recruit-reset-2026-12-29-v3',KEY='osBuildVersion';
+ if(localStorage.getItem(KEY)!==BUILD_VERSION){
+  Object.keys(localStorage).filter(k=>k.startsWith('os')&&k!==KEY).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem(KEY,BUILD_VERSION);
  }
 })();
 </script>
@@ -63,10 +95,25 @@ if(new URLSearchParams(location.search).get('reset')==='1'){
 </nav>
 <section class="content">
 <div class="view active" id="home">
- <div class="hero"><div class="hero-copy"><div class="tag">FRONTIER UPDATE · SEASON 01</div><h1>СВОЯ ЗОНА.<br>СВОЯ ИСТОРИЯ.</h1><p>Исследуй детализированную 3D-локацию, собирай футуристическое снаряжение и выходи на тренировочные матчи.</p></div><div class="hero-actions"><button class="btn" id="heroMatch">НАЙТИ МАТЧ →</button><button class="btn secondary" id="heroWorld">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
- <div class="cards3"><div class="stat"><div class="label">УРОВЕНЬ</div><strong id="levelHome">01</strong><small>Профиль рекрута</small></div><div class="stat"><div class="label">МОНЕТЫ</div><strong id="coinsHome">500</strong><small>Игровой баланс</small></div><div class="stat"><div class="label">МАТЧИ</div><strong id="matchesHome">0</strong><small>Завершено</small></div></div>
- <div class="feature-grid"><div class="map-promo"><div class="tag">ОСНОВНАЯ ЛОКАЦИЯ</div><h2>HARBOR 09</h2><p>Промышленный порт, контейнерные дворы, смотровые башни и переулки старого терминала.</p><button class="btn secondary small" id="openMapHome">ОТКРЫТЬ КАРТУ</button></div><div class="quick-case"><div class="tag">НАБОР НОВИЧКА</div><h2>Твой первый кейс</h2><p class="muted">Выбери один из трёх видимых предметов. Никаких ставок и покупок.</p><button class="btn small" id="openCasesHome">ПОСМОТРЕТЬ НАГРАДЫ</button></div></div>
- <div class="notice" style="margin-top:14px">Матч-подбор в этой браузерной версии заполняет свободные места ИИ-ботами. Реальные онлайн-игроки требуют отдельного игрового сервера.</div>
+ <section class="ops-home">
+  <div class="ops-backdrop"><div class="ops-grid"></div><div class="ops-orbit orbit-a"></div><div class="ops-orbit orbit-b"></div><div class="ops-light"></div></div>
+  <div class="ops-topline"><span class="ops-season">OUR SHOOTER <i>///</i> СЕЗОН 01</span><span class="ops-live"><b></b> СИСТЕМА АКТИВНА</span></div>
+  <div class="ops-main">
+   <div class="ops-copy"><div class="tag">ОПЕРАЦИЯ · FRONTIER</div><h1>ВЫХОДИ<br><em>ЗА ГРАНЬ.</em></h1><p>Собери свой комплект. Выбери сторону. Контролируй каждый сектор.</p>
+    <div class="ops-cta"><button class="btn" id="heroMatch">▶ НАЙТИ МАТЧ</button><button class="btn secondary" id="heroWorld">ИССЛЕДОВАТЬ КАРТУ</button></div>
+    <div class="ops-meta"><span><small>ТЕКУЩАЯ КАРТА</small><b>HARBOR 09</b></span><span><small>РЕЖИМ</small><b>БЫСТРАЯ ИГРА</b></span><span><small>СТАТУС</small><b class="ops-green">ГОТОВ К БОЮ</b></span></div>
+   </div>
+   <div class="ops-showcase" aria-label="Стилизованный 3D персонаж">
+    <div class="ops-platform"></div><div class="ops-agent">
+     <div class="agent-backpack"></div><div class="agent-leg leg-left"></div><div class="agent-leg leg-right"></div><div class="agent-body"></div><div class="agent-vest"></div><div class="agent-arm arm-left"></div><div class="agent-arm arm-right"></div><div class="agent-neck"></div><div class="agent-head"></div><div class="agent-helmet"></div><div class="agent-visor"></div>
+    </div><div class="ops-weapon"><span></span></div><div class="ops-label label-a">RECRUIT / 001</div><div class="ops-label label-b">FIELD OPERATIVE</div>
+   </div>
+  </div>
+  <div class="ops-bottom"><span>01 — ПОДГОТОВКА</span><span>TACTICAL DIVISION · EUROPE</span><span>BUILD 02.7</span></div>
+ </section>
+ <div class="ops-stats"><div class="stat"><div class="label">УРОВЕНЬ</div><strong id="levelHome">01</strong><small>Профиль рекрута</small></div><div class="stat"><div class="label">МОНЕТЫ</div><strong id="coinsHome">500</strong><small>Стартовый баланс</small></div><div class="stat"><div class="label">МАТЧИ</div><strong id="matchesHome">0</strong><small>Завершено</small></div></div>
+ <div class="ops-tiles"><button class="ops-tile tile-map" id="openMapHome"><span>01 / ПОЛЕ БОЯ</span><b>HARBOR 09</b><small>ОТКРЫТЬ 3D-КАРТУ ↗</small></button><button class="ops-tile tile-case" id="openCasesHome"><span>02 / ПЕРВЫЙ ШАГ</span><b>КЕЙС НОВИЧКА</b><small>БЕСПЛАТНЫЙ СТАРТОВЫЙ НАБОР ↗</small></button><button class="ops-tile tile-armory" id="openArmoryHome"><span>03 / СНАРЯЖЕНИЕ</span><b>АРСЕНАЛ</b><small>ОСМОТРЕТЬ КОЛЛЕКЦИЮ ↗</small></button></div>
+ <div class="notice" style="margin-top:14px">Подбор в этой версии использует ИИ-ботов. Для матчей между реальными игроками нужен отдельный сетевой сервер.</div>
 </div>
 
 <div class="view" id="matchmaking">
@@ -426,5 +473,8 @@ function renderMissions(){
 refreshProfile();renderCases();renderMissions();
 ['quality','fps','shadows','sway'].forEach(k=>{const el=$(k);if(k==='quality'||k==='fps')el.value=settings[k];else el.checked=settings[k]});
 $('saveSettings').onclick=()=>{settings.quality=$('quality').value;settings.fps=$('fps').value;settings.shadows=$('shadows').checked;settings.sway=$('sway').checked;localStorage.os4Quality=settings.quality;localStorage.os4Fps=settings.fps;localStorage.os4Shadows=settings.shadows;localStorage.os4Sway=settings.sway;resizeWorld();$('settingsSaved').textContent='Сохранено ✓'};
+</script>
+<script>
+document.getElementById('openArmoryHome')?.addEventListener('click',()=>document.querySelector('[data-view="armory"]')?.click());
 </script>
 </body></html>
