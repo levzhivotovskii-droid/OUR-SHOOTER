@@ -193,48 +193,58 @@ def clouds():
 
 def build():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
-    # A bare, weather-beaten floating island: no buildings, trees, shrines or props.
-    M["grass"].diffuse_color=(.30,.48,.22,1)
+    # Bright, inhabited magical starter island, kept to roughly 20m across.
+    M["grass"].diffuse_color=(.42,.62,.29,1)
     p=M["grass"].node_tree.nodes.get("Principled BSDF")
-    p.inputs["Base Color"].default_value=(.105,.145,.105,1)
-    p.inputs["Roughness"].default_value=.94
-    M["rock"].diffuse_color=(.30,.34,.36,1)
-    M["rock"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.105,.125,.14,1)
-    M["rock2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.43,.40,.34,1)
-    M["rock3"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.58,.53,.43,1)
+    p.inputs["Base Color"].default_value=(.30,.48,.19,1)
+    p.inputs["Roughness"].default_value=.92
+    M["grass2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.48,.66,.28,1)
+    M["rock"].diffuse_color=(.40,.43,.45,1)
+    M["rock"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.24,.29,.32,1)
+    M["rock2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.53,.48,.39,1)
+    M["rock3"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.70,.65,.53,1)
     terrain()
-    # Add subtle geological roughness to the crown so it reads less like a toy.
     crown=bpy.data.objects.get("Island crown | sculpted meadow")
     if crown:
-        tex=bpy.data.textures.new("Rain-carved terrain noise",type="CLOUDS")
-        tex.noise_scale=1.35;tex.noise_depth=2
-        dis=crown.modifiers.new("Eroded natural surface","DISPLACE")
-        dis.texture=tex;dis.strength=.035;dis.mid_level=.52
+        tex=bpy.data.textures.new("Soft natural meadow noise",type="CLOUDS")
+        tex.noise_scale=1.8;tex.noise_depth=2
+        dis=crown.modifiers.new("Gentle meadow variation","DISPLACE")
+        dis.texture=tex;dis.strength=.045;dis.mid_level=.52
         sub=crown.modifiers.get("Terrain smoothing")
         if sub:sub.levels=1
-    # Sparse gravel and fractured stone on the otherwise empty plateau.
-    for i in range(42):
-        a=random.random()*math.tau;r=random.uniform(1.8,8.8)
-        x=r*math.cos(a);y=r*math.sin(a)
-        o=uv("Bare island | scattered wet scree",(x,y,4.35+random.uniform(-.02,.08)),
-             (random.uniform(.08,.34),random.uniform(.08,.27),random.uniform(.035,.12)),
-             random.choice([M["rock"],M["rock2"],M["rock3"]]),1)
-        o.rotation_euler[2]=random.random()*math.tau
-    # A cold, overcast sky and soft diffuse light.
+    # Small starter homestead and a magical shrine form the island's landmarks.
+    cabin()
+    magic_grove()
+    # Bright alpine trees, boulders and flower patches around the settlement.
+    for x,y,s in [(-7.0,2.4,.62),(-6.5,-4.8,.72),(1.0,7.0,.62),(7.0,-1.7,.58),(6.7,5.6,.55)]:
+        pine(x,y,s)
+    for x,y,s in [(-7.0,-1.0,.75),(1.0,-6.8,.65),(7.2,1.0,.55),(-1.0,7.0,.5)]:
+        rock_cluster(x,y,s)
+    flower_patch(-5.4,4.2)
+    flower_patch(1.0,-4.8)
+    flower_patch(6.2,-5.7)
+    waterfalls()
+    # A few small satellite rocks reinforce the floating-world silhouette.
+    for x,y,z,s in [(-13,2,-2.0,.72),(13,6,-1.6,.66),(8,-13,-2.4,.58),(-10,-11,-2.3,.52)]:
+        uv("Floating satellite | stone", (x,y,z),(1.7*s,1.45*s,.9*s),M["rock"],2)
+        uv("Floating satellite | green crown",(x,y,z+.56*s),(1.3*s,1.1*s,.22*s),M["grass2"],2)
+        for k in range(2):
+            a=k*math.pi
+            uv("Floating satellite | tiny crystal",(x+math.cos(a)*.5*s,y+math.sin(a)*.5*s,z+.92*s),(.13*s,.13*s,.36*s),M["crystal"],1)
+    # Clear, warm daylight: pale blue sky, soft shadows, no rain or storm.
     world=bpy.context.scene.world;world.use_nodes=True
     bg=world.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value=(.55,.72,.90,1)
-    bg.inputs["Strength"].default_value=.8
+    bg.inputs["Color"].default_value=(.62,.80,.98,1)
+    bg.inputs["Strength"].default_value=.72
     bpy.ops.object.light_add(type="AREA",location=(-10,-8,24));light=bpy.context.object
-    light.name="Bright sky | soft daylight";light.data.energy=5200
-    light.data.shape="DISK";light.data.size=30
+    light.name="Soft bright daylight";light.data.energy=4300
+    light.data.shape="DISK";light.data.size=24
     light.rotation_euler=(math.radians(18),0,math.radians(-18))
-    # Bright, clear daytime atmosphere: no rain, no storm clouds.
     bpy.ops.object.light_add(type="SUN",location=(0,0,18))
-    sun=bpy.context.object;sun.name="Clear day | warm sunlight";sun.data.energy=2.0
+    sun=bpy.context.object;sun.name="Warm clear-day sun";sun.data.energy=2.2
     sun.rotation_euler=(math.radians(24),math.radians(-18),math.radians(-28))
     bpy.ops.object.camera_add(location=(28,-36,23));cam=bpy.context.object
-    direction=Vector((0,0,-.2))-cam.location
+    direction=Vector((0,0,-.25))-cam.location
     cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=55
     scene=bpy.context.scene;scene.camera=cam;scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=1600;scene.render.resolution_y=1200;scene.render.resolution_percentage=100
@@ -248,5 +258,5 @@ def build():
     bpy.ops.wm.save_as_mainfile(filepath=blend)
     bpy.ops.render.render(write_still=True)
     bpy.ops.export_scene.gltf(filepath=glb,export_format="GLB",use_selection=True,export_apply=True,export_materials="EXPORT")
-    print("BRIGHT 20M EMPTY ISLAND READY",blend,glb,scene.render.filepath)
+    print("BRIGHT MAGICAL 20M STARTER ISLAND READY",blend,glb,scene.render.filepath)
 if __name__=="__main__":build()
