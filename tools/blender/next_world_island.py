@@ -193,49 +193,69 @@ def clouds():
 
 def build():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
+    # A bare, weather-beaten floating island: no buildings, trees, shrines or props.
+    M["grass"].diffuse_color=(.105,.145,.105,1)
+    p=M["grass"].node_tree.nodes.get("Principled BSDF")
+    p.inputs["Base Color"].default_value=(.105,.145,.105,1)
+    p.inputs["Roughness"].default_value=.94
+    M["rock"].diffuse_color=(.105,.125,.14,1)
+    M["rock"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.105,.125,.14,1)
+    M["rock2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.22,.22,.205,1)
+    M["rock3"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.31,.30,.27,1)
     terrain()
-    # Broad meadows: dense trees around the perimeter, leaving a clear buildable heart.
-    for x,y,s in [(-8,-5,.9),(-9,1,1.0),(-7,8,.85),(8,8,1.0),(9,1,.9),(8,-8,.85),(0,9,.8),(-11,-2,.75),(11,-3,.8)]:
-        pine(x,y,s)
-    for x,y,s in [(-8,-9,1),(-10,5,.8),(9,7,.9),(10,-8,.7),(-1,10,.8),(6,9,.8),(0,-9,.8)]:
-        rock_cluster(x,y,s)
-    for x,y in [(-9,-7),(-6,7),(9,6),(10,-6),(-1,9),(5,-9),(0,6)]:
-        flower_patch(x,y)
-    cabin();magic_grove();waterfalls();floating_islets();clouds()
-    # A stone path links the homestead to the magical grove and overlooks.
-    for i in range(17):
-        t=i/16;x=-2.5+7.0*t;y=-3.7+5.0*t
-        cube("Homestead trail | irregular flagstone",(x,y,4.48),(1.05,.72,.10),M["stone"],.07,rot=(0,0,.12*math.sin(i)))
-    # Scenic overlook with timber rails and lanterns.
-    for x in (-7.8,-5.8,-3.8):
-        cube("Sky overlook | stone footing",(x,-10.0,4.48),(.22,.22,.35),M["stone"],.035)
-        cube("Sky overlook | cedar railing",(x,-10.0,5.05),(.13,.13,1.0),M["woodlight"],.025)
-    rod("Sky overlook | top rail",(-8,-10,5.52),(-3.6,-10,5.52),.075,M["woodlight"])
-    for x,y in [(-5.6,-3.4),(5.8,-1.4)]:
-        cyl("Island lantern | stone base",(x,y,4.75),.18,.45,M["gold"],16)
-        uv("Island lantern | glow",(x,y,5.15),(.18,.18,.25),M["glass"],2)
-    # Lighting and camera.
+    # Add subtle geological roughness to the crown so it reads less like a toy.
+    crown=bpy.data.objects.get("Island crown | sculpted meadow")
+    if crown:
+        tex=bpy.data.textures.new("Rain-carved terrain noise",type="CLOUDS")
+        tex.noise_scale=1.35;tex.noise_depth=2
+        dis=crown.modifiers.new("Eroded natural surface","DISPLACE")
+        dis.texture=tex;dis.strength=.22;dis.mid_level=.52
+        sub=crown.modifiers.get("Terrain smoothing")
+        if sub:sub.levels=2
+    # Sparse gravel and fractured stone on the otherwise empty plateau.
+    for i in range(95):
+        a=random.random()*math.tau;r=random.uniform(2.0,11.4)
+        x=r*math.cos(a);y=r*math.sin(a)
+        o=uv("Bare island | scattered wet scree",(x,y,4.35+random.uniform(-.02,.08)),
+             (random.uniform(.08,.34),random.uniform(.08,.27),random.uniform(.035,.12)),
+             random.choice([M["rock"],M["rock2"],M["rock3"]]),1)
+        o.rotation_euler[2]=random.random()*math.tau
+    # A cold, overcast sky and soft diffuse light.
     world=bpy.context.scene.world;world.use_nodes=True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value=(.24,.39,.55,1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.65
-    bpy.ops.object.light_add(type="AREA",location=(-12,-16,28));light=bpy.context.object
-    light.name="Floating homeland | warm late-afternoon sun";light.data.energy=5200;light.data.shape="DISK";light.data.size=18
-    light.rotation_euler=(math.radians(24),0,math.radians(-24))
-    bpy.ops.object.camera_add(location=(28,-34,24));cam=bpy.context.object
-    direction=Vector((0,0,0))-cam.location;cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=42
+    bg=world.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value=(.095,.13,.18,1)
+    bg.inputs["Strength"].default_value=.42
+    bpy.ops.object.light_add(type="AREA",location=(-10,-8,24));light=bpy.context.object
+    light.name="Storm sky | broad diffuse light";light.data.energy=3100
+    light.data.shape="DISK";light.data.size=22
+    light.rotation_euler=(math.radians(18),0,math.radians(-18))
+    # Rain streaks in the camera view, with varied lengths and slight wind slant.
+    rain=material("Weather | rain streaks",(.34,.42,.48),.25,.05)
+    for i in range(420):
+        x=random.uniform(-18,18);y=random.uniform(-18,18);z=random.uniform(7,23)
+        length=random.uniform(.28,.85)
+        rod("Weather | falling rain", (x,y,z),(x-.12,y+.04,z-length),random.uniform(.008,.015),rain)
+    # A few low storm-cloud banks frame the island without hiding its silhouette.
+    for cx,cy,cz,scale in [(-18,-5,1,1.15),(17,-1,2,1.0),(-12,15,0,1.0),(12,16,-1,1.15),(0,-20,-1,1.1)]:
+        for i in range(7):
+            a=i*math.tau/7
+            uv("Storm clouds | low mist bank",
+               (cx+math.cos(a)*1.8*scale,cy+math.sin(a)*1.2*scale,cz+random.uniform(-.2,.2)),
+               (1.9*scale,1.5*scale,.72*scale),M["cloud"],2)
+    bpy.ops.object.camera_add(location=(28,-36,23));cam=bpy.context.object
+    direction=Vector((0,0,-.2))-cam.location
+    cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=48
     scene=bpy.context.scene;scene.camera=cam;scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=1600;scene.render.resolution_y=1200;scene.render.resolution_percentage=100
     scene.view_settings.view_transform="AgX"
-    bpy.ops.object.select_all(action="SELECT")
+    scene.render.image_settings.file_format="PNG"
+    scene.render.filepath=os.path.join(ROOT,"assets","next-world","previews","floating-island.png")
     blend=os.path.join(OUT,"next-world-floating-island.blend")
     glb=os.path.join(OUT,"next-world-floating-island.glb")
-    preview_dir=os.path.join(ROOT,"assets","next-world","previews")
-    os.makedirs(preview_dir,exist_ok=True)
-    preview=os.path.join(preview_dir,"floating-island.png")
-    scene.render.image_settings.file_format="PNG"
-    scene.render.filepath=preview
+    os.makedirs(os.path.dirname(scene.render.filepath),exist_ok=True)
+    bpy.ops.object.select_all(action="SELECT")
     bpy.ops.wm.save_as_mainfile(filepath=blend)
     bpy.ops.render.render(write_still=True)
     bpy.ops.export_scene.gltf(filepath=glb,export_format="GLB",use_selection=True,export_apply=True,export_materials="EXPORT")
-    print("FLOATING HOMELAND READY",blend,glb,preview)
+    print("RAINY EMPTY ISLAND READY",blend,glb,scene.render.filepath)
 if __name__=="__main__":build()
