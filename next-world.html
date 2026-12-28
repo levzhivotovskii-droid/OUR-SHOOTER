@@ -62,7 +62,13 @@ const sun=new THREE.DirectionalLight(0xffe6c6,2.4);sun.position.set(-18,30,18);s
 const keys={};let yaw=0,pitch=0,locked=false,drag=null,ready=false;
 const loader=new GLTFLoader();
 loader.load('assets/next-world/models/next-world-floating-island.glb',g=>{
- const model=g.scene;model.scale.setScalar(.52);model.position.y=.92;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide}}});scene.add(model);ready=true;loading.style.display='none';
+ const model=g.scene;model.scale.setScalar(.52);model.position.y=.92;
+ const texLoader=new THREE.TextureLoader();
+ const grassTex=texLoader.load('assets/next-world/textures/meadow-grass.svg');
+ const rockTex=texLoader.load('assets/next-world/textures/weathered-rock.svg');
+ for(const tex of [grassTex,rockTex]){tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3.5,3.5);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();}
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m)continue;m.side=THREE.DoubleSide;const n=(m.name||'').toLowerCase();if(n.includes('grass')||n.includes('meadow')){m.map=grassTex;m.color.set(0xffffff);m.roughness=.94;m.needsUpdate=true;}else if(n.includes('rock')||n.includes('granite')||n.includes('mineral')){m.map=rockTex;m.color.set(0xffffff);m.roughness=.96;m.needsUpdate=true;}}}});
+ scene.add(model);ready=true;loading.style.display='none';
 },p=>{if(p.total)loadtext.textContent='Загружено '+Math.round(p.loaded/p.total*100)+'%';},e=>{loadtext.textContent='Не удалось загрузить модель';errorBox.style.display='block';errorBox.textContent='Проверь подключение к интернету и доступность GLB-файла. '+(e?.message||'');document.querySelector('.bar').style.display='none';});
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}
 addEventListener('resize',resize);
