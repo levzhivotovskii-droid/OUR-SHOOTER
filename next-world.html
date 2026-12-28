@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEXT WORLD — Главная площадь</title>
+<style>
+:root{color-scheme:dark;--mint:#75e4d3;--panel:#0b1a20}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142b31;color:#f5f4e9;font:15px Inter,system-ui,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:fixed;z-index:3;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.brand,.status,.help{background:#07171bdc;border:1px solid #b5d6c544;border-radius:12px;padding:11px 14px;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0003}
+.brand{font-weight:950;letter-spacing:2px}.brand span{color:var(--mint)}.status{font-size:12px;color:#d4e4dc}.status b{color:var(--mint)}
+.help{position:fixed;z-index:3;left:18px;bottom:18px;max-width:330px;font-size:12px;line-height:1.55;color:#d1dfd8}
+.actions{position:fixed;z-index:4;right:18px;bottom:18px;display:flex;gap:8px;pointer-events:auto}
+button,.back{border:1px solid #9ed5c477;border-radius:10px;padding:11px 14px;background:#0b2528e8;color:#f4f4e9;font-weight:800;text-decoration:none;cursor:pointer}
+button:hover,.back:hover{background:#164448}.mobile{display:none;position:fixed;z-index:4;bottom:22px;left:50%;transform:translateX(-50%);grid-template-columns:repeat(3,52px);gap:7px}
+.mobile button{height:48px;padding:0;touch-action:none;background:#082126dd}.mobile .up{grid-column:2}.mobile .left{grid-column:1;grid-row:2}.mobile .down{grid-column:2;grid-row:2}.mobile .right{grid-column:3;grid-row:2}
+#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#315d5a,#0c1b22 70%);text-align:center;padding:24px}
+.loadbox{max-width:440px}.loadbox h1{font-size:clamp(34px,8vw,64px);letter-spacing:5px;margin:0 0 10px}.loadbox h1 span{color:var(--mint)}.loadbox p{color:#c3d6ce;line-height:1.6}.bar{height:7px;background:#28444a;border-radius:8px;overflow:hidden;margin:22px 0}.bar i{display:block;width:28%;height:100%;background:var(--mint);animation:load 1.4s ease-in-out infinite alternate}@keyframes load{to{width:90%}}
+#error{display:none;color:#ffd2a9;font-size:13px;line-height:1.6}
+@media(max-width:700px){.top{top:9px;left:9px;right:9px}.brand,.status{padding:9px;font-size:11px}.help{left:9px;bottom:164px;max-width:calc(100% - 18px);font-size:11px}.mobile{display:grid}.actions{right:9px;bottom:9px}.actions .back{padding:10px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="top"><div class="brand">NEXT <span>WORLD</span></div><div class="status"><b>● ЛОКАЦИЯ ОТКРЫТА</b><br>ГЛАВНАЯ ПЛОЩАДЬ</div></div>
+<div class="help" id="help">WASD — движение · мышь — обзор · клик по сцене — захват курсора · Esc — освободить курсор.<br>На телефоне: свайп по экрану и кнопки движения.</div>
+<div class="actions"><a class="back" href="index.html">← ВЕРНУТЬСЯ В МЕНЮ</a><button id="reset">В ЦЕНТР</button></div>
+<div class="mobile" id="mobile"><button class="up" data-key="forward">▲</button><button class="left" data-key="left">◀</button><button class="down" data-key="back">▼</button><button class="right" data-key="right">▶</button></div>
+<div id="loading"><div class="loadbox"><h1>NEXT <span>WORLD</span></h1><p>Загружаем главную площадь, фонтан, башню с часами и мастерские…</p><div class="bar"><i></i></div><div id="loadtext">Подключаем 3D-мир</div><div id="error"></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const host=document.getElementById('game'),loading=document.getElementById('loading'),loadtext=document.getElementById('loadtext'),errorBox=document.getElementById('error');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbdc0);scene.fog=new THREE.Fog(0x9bbdc0,35,85);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,150);camera.position.set(0,1.7,14.2);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f7ff,0x59644b,2.1));
+const sun=new THREE.DirectionalLight(0xffe6c6,2.4);sun.position.set(-18,30,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
+const keys={};let yaw=0,pitch=0,locked=false,drag=null,ready=false;
+const loader=new GLTFLoader();
+loader.load('assets/next-world/models/next-world-main-square.glb',g=>{
+ const model=g.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide}}});scene.add(model);ready=true;loading.style.display='none';
+},p=>{if(p.total)loadtext.textContent='Загружено '+Math.round(p.loaded/p.total*100)+'%';},e=>{loadtext.textContent='Не удалось загрузить модель';errorBox.style.display='block';errorBox.textContent='Проверь подключение к интернету и доступность GLB-файла. '+(e?.message||'');document.querySelector('.bar').style.display='none';});
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}
+addEventListener('resize',resize);
+renderer.domElement.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&!locked)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-1.15,1.15)}});
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length)drag={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(!drag||!e.touches.length)return;const t=e.touches[0];yaw-=(t.clientX-drag.x)*.004;pitch=THREE.MathUtils.clamp(pitch-(t.clientY-drag.y)*.003,-1.1,1.1);drag={x:t.clientX,y:t.clientY}},{passive:true});
+renderer.domElement.addEventListener('touchend',()=>drag=null);
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true};const off=()=>keys[k]=false;b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
+document.getElementById('reset').onclick=()=>{camera.position.set(0,1.7,14.2);yaw=0;pitch=0};
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(ready){const f=(keys.KeyW||keys.ArrowUp||keys.forward?1:0)-(keys.KeyS||keys.ArrowDown||keys.back?1:0),s=(keys.KeyD||keys.ArrowRight||keys.right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.left?1:0);const speed=6.0*dt;
+ camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
+ camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.5,15.5);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-15.5,15.5);camera.rotation.set(pitch,yaw,0,'YXZ')}
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+</script>
+</body></html>
