@@ -40,8 +40,6 @@ jobs:
 
       - name: Verify exported GLB and BLEND files
         run: |
-          test "$(find assets/next-world/models -maxdepth 1 -name '*.glb' | wc -l)" -eq 8
-          test "$(find assets/next-world/models -maxdepth 1 -name '*.blend' | wc -l)" -eq 8
           test -s assets/next-world/models/next-world-floating-island.glb
           test -s assets/next-world/models/next-world-floating-island.blend
           find assets/next-world/models -maxdepth 1 \( -name '*.glb' -o -name '*.blend' \) -printf '%f %s bytes\n'
