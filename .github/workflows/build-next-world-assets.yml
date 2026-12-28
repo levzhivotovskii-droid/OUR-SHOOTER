@@ -24,7 +24,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri xvfb
 
       - name: Verify Blender dependencies
         run: blender --background --python-expr "import numpy; print('NumPy', numpy.__version__)"
@@ -36,7 +36,7 @@ jobs:
         run: blender --background --python-exit-code 1 --python tools/blender/next_world_square.py
 
       - name: Generate floating homeland island
-        run: blender --background --python-exit-code 1 --python tools/blender/next_world_island.py
+        run: xvfb-run -a blender --background --python-exit-code 1 --python tools/blender/next_world_island.py
 
       - name: Verify exported GLB and BLEND files
         run: |
