@@ -7,9 +7,9 @@
 </style></head><body>
 <div id="view"></div><div class="hud"><div class="chip"><b>FLIGHT CREW</b><br>САЛОН ПАССАЖИРСКОГО САМОЛЁТА</div><div class="chip" id="where">Загрузка интерьера…</div></div>
 <div class="help">🖱️ Нажми по экрану, чтобы осмотреться · WASD — ходить · Shift — быстрее · Esc — освободить мышь. На телефоне используй кнопки и свайп.</div>
-<div class="actions"><a href="index.html">← В меню</a><button id="center">В начало салона</button></div>
+<div class="actions"><a href="index.html">← В меню</a><button id="center">В салон</button><button id="outside">Самолёт снаружи</button></div>
 <div class="mobile" id="mobile"><button class="up" data-key="KeyW">▲</button><button class="left" data-key="KeyA">◀</button><button class="down" data-key="KeyS">▼</button><button class="right" data-key="KeyD">▶</button></div>
-<div id="loading"><div class="loadbox"><h1>FLIGHT <span>CREW</span></h1><p>Собираем салон самолёта и загружаем 3D-объекты…</p><div class="bar"><i></i></div><div id="loadtext">Подключаем интерьер</div><div id="err"></div></div></div>
+<div id="loading"><div class="loadbox"><h1>FLIGHT <span>CREW</span></h1><p>Загружаем готовые 3D-модели самолёта, кресел и кабины…</p><div class="bar"><i></i></div><div id="loadtext">Подключаем интерьер</div><div id="err"></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -34,16 +34,27 @@ for(let z=-15;z<=15;z+=5){const light=new THREE.PointLight(0xffe8c4,.75,8);light
 box(6.1,3.2,.18,0,1.45,18.9,wallMat,cabin);box(1.8,3.0,.18,-2.15,1.5,-13.0,wallMat,cabin);box(1.8,3.0,.18,2.15,1.5,-13.0,wallMat,cabin);box(2.5,.4,.18,0,3.0,-13.0,wallMat,cabin);
 // Service panels and door markings
 for(const x of [-2.8,2.8]){box(.04,1.5,.08,x,1.1,16,blue,cabin);box(.05,.3,.1,x*1.005,1.4,16,mat(0xf1d38b),cabin)}
-// Seat row fallback made of detailed geometry; loaded GLB seats replace/add in front of it.
-function makeSeatRow(x,z){const g=new THREE.Group();g.position.set(x,0,z);cabin.add(g);for(let i=0;i<3;i++){const xx=(i-1)*.68;box(.55,.16,.55,xx,.48,0,blue,g);box(.55,.78,.16,xx,.91,-.22,blue,g);box(.12,.78,.2,xx-.31,.9,-.22,trim,g);box(.12,.78,.2,xx+.31,.9,-.22,trim,g);box(.5,.045,.36,xx,.56,.25,mat(0x9fb5bd),g);box(.035,.03,.35,xx-.2,.59,.25,mat(0x263941),g)}}
-for(let z=-9;z<=8;z+=2.6){makeSeatRow(-1.35,z);makeSeatRow(1.35,z)}
+// Passenger seats are imported from a ready-made CC0 GLB model.
 // Small aisle floor strips
 box(.12,.018,32,0,-.02,0,mat(0x9bb7bc),cabin);
-const loader=new GLTFLoader();let loaded=0;const total=2;
+const loader=new GLTFLoader();let loaded=0;const total=3;\nconst exteriorGroup=new THREE.Group();scene.add(exteriorGroup);
 function normalizeModel(model,height){const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const scale=height/Math.max(s.y,.001);model.scale.setScalar(scale);model.position.set(-c.x*scale,-b.min.y*scale,-c.z*scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return model}
-function loadAsset(url,onReady,label){loader.load(url,g=>{onReady(g.scene);loaded++;loadtext.textContent=label+' загружено';if(loaded===total){setTimeout(()=>loading.style.display='none',450)}},undefined,e=>{loaded++;err.textContent='Не удалось загрузить внешний GLB; оставили встроенную модель сидений. '+(e?.message||'');if(loaded===total)setTimeout(()=>loading.style.display='none',700)})}
-loadAsset('https://mint.gg/free-3d-models/download/airplane-cockpit-instrument-panel.glb',m=>{normalizeModel(m,2.4);m.position.set(0,0,-14.5);m.rotation.y=Math.PI;cabin.add(m)},'Кабина пилотов');
-loadAsset('https://mint.gg/free-3d-models/download/airplane-passenger-seat-row.glb',m=>{const base=normalizeModel(m,1.2);for(let z=-9;z<=8;z+=2.6){for(const x of [-1.35,1.35]){const clone=base.clone(true);clone.position.set(x,0,z);cabin.add(clone)}}},'Пассажирские кресла');
+function loadAsset(url,onReady,label){loader.load(url,g=>{onReady(g.scene);loaded++;loadtext.textContent=label+' загружено';if(loaded===total){setTimeout(()=>loading.style.display='none',450)}},undefined,e=>{loaded++;err.textContent='Не удалось загрузить одну из 3D-моделей: '+label+'. '+(e?.message||'');if(loaded===total)setTimeout(()=>loading.style.display='none',700)})}
+loadAsset('https://mint.gg/free-3d-models/download/airplane-cockpit-instrument-panel.glb',m=>{
+  normalizeModel(m,1.8);m.position.set(0,0,-14.5);m.rotation.y=Math.PI;cabin.add(m);
+},'Готовая кабина пилотов');
+loadAsset('https://cdn.mint.gg/owned-artifacts/6277568c6b78ff1e5f664776fbeb281e8c400505d01bbcf599a16c45e3417698',m=>{
+  const base=normalizeModel(m,1.2);
+  for(let z=-9;z<=8;z+=2.5){
+    for(const x of [-1.05,1.05]){
+      const clone=base.clone(true);clone.position.set(x,0,z);cabin.add(clone);
+    }
+  }
+},'Готовые ряды пассажирских кресел');
+loadAsset('https://mint.gg/free-3d-models/download/white-passenger-airplane.glb',m=>{
+  normalizeModel(m,4.5);m.position.set(30,0,0);m.rotation.y=0;exteriorGroup.add(m);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(13,64),mat(0x53656b,1));ground.rotation.x=-Math.PI/2;ground.position.set(30,-.08,0);exteriorGroup.add(ground);
+},'Готовая 3D-модель пассажирского самолёта');
 const keys={};let yaw=0,pitch=0,locked=false,drag=null;const radius=2.55;
 renderer.domElement.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&!locked)renderer.domElement.requestPointerLock?.()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
@@ -52,7 +63,7 @@ renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length)drag={
 renderer.domElement.addEventListener('touchmove',e=>{if(!drag||!e.touches.length)return;const t=e.touches[0];yaw-=(t.clientX-drag.x)*.004;pitch=THREE.MathUtils.clamp(pitch-(t.clientY-drag.y)*.003,-1.05,1.05);drag={x:t.clientX,y:t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>drag=null);
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{const on=e=>{e.preventDefault();keys[b.dataset.key]=true};const off=()=>keys[b.dataset.key]=false;b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
-document.getElementById('center').onclick=()=>{camera.position.set(0,1.65,13);yaw=0;pitch=0};
-let last=performance.now();function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const speed=keys.ShiftLeft||keys.ShiftRight?6.0:3.2;camera.position.x+= (Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-2.55,2.55);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-18,18);camera.position.y=1.65;camera.rotation.set(pitch,yaw,0);where.textContent=camera.position.z < -11 ? 'КАБИНА ПИЛОТОВ' : camera.position.z > 15 ? 'ХВОСТОВАЯ ЧАСТЬ' : 'ПАССАЖИРСКИЙ САЛОН';renderer.render(scene,camera)}requestAnimationFrame(animate);
+document.getElementById('center').onclick=()=>{camera.position.set(0,1.65,13);yaw=0;pitch=0;where.textContent='ПАССАЖИРСКИЙ САЛОН'};\ndocument.getElementById('outside').onclick=()=>{camera.position.set(30,8,24);yaw=0;pitch=-0.22;where.textContent='ВНЕШНИЙ ВИД САМОЛЁТА'};
+let last=performance.now();function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const speed=keys.ShiftLeft||keys.ShiftRight?6.0:3.2;camera.position.x+= (Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;if(camera.position.x<20){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-2.55,2.55);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-18,18);camera.position.y=1.65;}else{camera.position.x=30;camera.position.y=THREE.MathUtils.clamp(camera.position.y,2,18);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-22,35);}camera.rotation.set(pitch,yaw,0);if(camera.position.x<20)where.textContent=camera.position.z < -11 ? 'КАБИНА ПИЛОТОВ' : camera.position.z > 15 ? 'ХВОСТОВАЯ ЧАСТЬ' : 'ПАССАЖИРСКИЙ САЛОН';renderer.render(scene,camera)}requestAnimationFrame(animate);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))}addEventListener('resize',resize);
 </script></body></html>
