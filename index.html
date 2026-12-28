@@ -425,7 +425,7 @@ let lastWorldFrame=0;function animateWorld(now=0){
  bots.forEach(b=>{if(b.active){b.root.position.x=b.baseX+Math.sin(worldAnim*.55+b.phase)*.42;b.root.position.y=Math.sin(worldAnim*2+b.phase)*.045;b.root.rotation.y=Math.sin(worldAnim*.4+b.phase)*.13}});
  renderer.render(scene,camera);
 }
-createWorld();animateWorld();
+try{createWorld();animateWorld()}catch(error){console.warn('3D-сцена недоступна:',error);const note=$('sceneNote');if(note)note.textContent='3D-сцена не запустилась в этом браузере. Меню и разделы остаются доступны.';}
 $('worldCanvas').addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&$('worldCanvas').requestPointerLock)$('worldCanvas').requestPointerLock()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===$('worldCanvas'));
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0019,-1.22,1.22)}});
