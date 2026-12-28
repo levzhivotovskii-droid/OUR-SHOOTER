@@ -34,6 +34,17 @@ footer{text-align:center;color:#738a95;padding:30px 15px;font-size:11px;letter-s
 </head>
 <body>
 <script>
+/* OUR SHOOTER: reset the local profile once for each published game build. */
+(()=>{
+ const BUILD_VERSION='recruit-reset-2026-12-29-v2';
+ const VERSION_KEY='osBuildVersion';
+ if(localStorage.getItem(VERSION_KEY)!==BUILD_VERSION){
+  ['osCoins','osLevel','osBest','osSkin','os3Coins','os3Level','os3Items','os3CaseUsed','os3Matches','os4Coins','os4Level','os4Owned','os4Opened','os4Matches','os4Selected','os4CaseState','os4XP','os4Missions'].forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem(VERSION_KEY,BUILD_VERSION);
+ }
+})();
+</script>
+<script>
 if(new URLSearchParams(location.search).get('reset')==='1'){
  ['osCoins','osLevel','osBest','osSkin','os3Coins','os3Level','os3Items','os3CaseUsed','os3Matches','os4Coins','os4Level','os4Owned','os4Opened','os4Matches','os4Selected','os4CaseState'].forEach(k=>localStorage.removeItem(k));
  location.replace(location.pathname);
