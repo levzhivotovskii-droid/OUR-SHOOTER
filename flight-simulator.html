@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>FLIGHT CREW — прогулка по самолёту</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08131c;color:#eef8fa;font:15px Inter,system-ui,Arial}#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;z-index:3;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}.chip{background:#07141ddd;border:1px solid #6c929b66;border-radius:10px;padding:10px 13px;backdrop-filter:blur(10px);font-size:12px}.chip b{color:#7ee6d7}.help{position:fixed;z-index:3;left:14px;bottom:14px;max-width:380px;background:#07141ddd;border:1px solid #6c929b66;border-radius:10px;padding:12px;font-size:12px;line-height:1.55;color:#c5d6db}.actions{position:fixed;right:14px;bottom:14px;z-index:4;display:flex;gap:8px}button,a{border:1px solid #80b8b7;border-radius:9px;padding:10px 13px;background:#12343a;color:white;font-weight:800;text-decoration:none;cursor:pointer}.mobile{display:none;position:fixed;z-index:4;right:14px;bottom:95px;grid-template-columns:repeat(3,44px);gap:5px}.mobile button{padding:0;height:42px;touch-action:none}.mobile .up{grid-column:2}.mobile .left{grid-column:1;grid-row:2}.mobile .down{grid-column:2;grid-row:2}.mobile .right{grid-column:3;grid-row:2}#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#315d63,#08131c 72%);text-align:center;padding:24px}.loadbox{max-width:450px}.loadbox h1{font-size:clamp(34px,8vw,60px);letter-spacing:4px;margin:0 0 10px}.loadbox h1 span{color:#7ee6d7}.loadbox p{color:#c3d6dc;line-height:1.6}.bar{height:6px;background:#28444a;border-radius:8px;overflow:hidden;margin:20px 0}.bar i{display:block;width:45%;height:100%;background:#7ee6d7;animation:load 1.2s ease-in-out infinite alternate}@keyframes load{to{width:90%}}#err{color:#ffc7a6;font-size:12px}
+@media(max-width:700px){.mobile{display:grid}.help{left:9px;right:9px;bottom:9px;max-width:calc(100% - 18px);font-size:11px}.actions{right:9px;bottom:110px}.chip{padding:8px;font-size:10px}.hud{top:8px;left:8px;right:8px}}
+</style></head><body>
+<div id="view"></div><div class="hud"><div class="chip"><b>FLIGHT CREW</b><br>САЛОН ПАССАЖИРСКОГО САМОЛЁТА</div><div class="chip" id="where">Загрузка интерьера…</div></div>
+<div class="help">🖱️ Нажми по экрану, чтобы осмотреться · WASD — ходить · Shift — быстрее · Esc — освободить мышь. На телефоне используй кнопки и свайп.</div>
+<div class="actions"><a href="index.html">← В меню</a><button id="center">В начало салона</button></div>
+<div class="mobile" id="mobile"><button class="up" data-key="KeyW">▲</button><button class="left" data-key="KeyA">◀</button><button class="down" data-key="KeyS">▼</button><button class="right" data-key="KeyD">▶</button></div>
+<div id="loading"><div class="loadbox"><h1>FLIGHT <span>CREW</span></h1><p>Собираем салон самолёта и загружаем 3D-объекты…</p><div class="bar"><i></i></div><div id="loadtext">Подключаем интерьер</div><div id="err"></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const host=document.getElementById('view'),loading=document.getElementById('loading'),loadtext=document.getElementById('loadtext'),err=document.getElementById('err'),where=document.getElementById('where');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab8c2);scene.fog=new THREE.Fog(0x9ab8c2,28,65);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.position.set(0,1.65,13);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f5ff,0x58616a,2.1));const sun=new THREE.DirectionalLight(0xffe6c6,2.0);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const floorMat=mat(0x34444b,.85),wallMat=mat(0xdce3e4,.82),trim=mat(0x647d86,.55,.3),blue=mat(0x174c64,.5,.15),glass=new THREE.MeshStandardMaterial({color:0x79b9d1,metalness:.1,roughness:.22,transparent:true,opacity:.48});
+function box(w,h,d,x,y,z,material,group=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
+const cabin=new THREE.Group();scene.add(cabin);
+box(6.2,.25,38,0,-.16,0,floorMat,cabin);box(.18,3.3,38,-3.08,1.55,0,wallMat,cabin);box(.18,3.3,38,3.08,1.55,0,wallMat,cabin);box(6.2,.18,38,0,3.2,0,wallMat,cabin);
+box(6.0,.12,38,0,2.9,0,trim,cabin);
+for(let z=-16;z<=16;z+=3.2){for(const x of [-3.0,3.0]){const win=new THREE.Mesh(new THREE.BoxGeometry(.035,.72,1.65),glass);win.position.set(x,2.0,z);cabin.add(win);box(.05,.08,1.78,x*1.005,2.0,z,trim,cabin)}}
+for(let z=-17;z<=17;z+=4){box(.18,2.8,.12,-2.98,1.4,z,trim,cabin);box(.18,2.8,.12,2.98,1.4,z,trim,cabin)}
+// Overhead bins and warm ceiling lights
+for(const x of [-2.25,2.25]){box(1.05,.48,34,x,2.62,0,wallMat,cabin);box(1.0,.06,34,x,2.36,0,trim,cabin)}
+for(let z=-15;z<=15;z+=5){const light=new THREE.PointLight(0xffe8c4,.75,8);light.position.set(0,2.85,z);cabin.add(light);box(.55,.035,.16,0,2.98,z,mat(0xffefcf,.25),cabin)}
+// Rear bulkhead and front cockpit partition with open doorway
+box(6.1,3.2,.18,0,1.45,18.9,wallMat,cabin);box(1.8,3.0,.18,-2.15,1.5,-13.0,wallMat,cabin);box(1.8,3.0,.18,2.15,1.5,-13.0,wallMat,cabin);box(2.5,.4,.18,0,3.0,-13.0,wallMat,cabin);
+// Service panels and door markings
+for(const x of [-2.8,2.8]){box(.04,1.5,.08,x,1.1,16,blue,cabin);box(.05,.3,.1,x*1.005,1.4,16,mat(0xf1d38b),cabin)}
+// Seat row fallback made of detailed geometry; loaded GLB seats replace/add in front of it.
+function makeSeatRow(x,z){const g=new THREE.Group();g.position.set(x,0,z);cabin.add(g);for(let i=0;i<3;i++){const xx=(i-1)*.68;box(.55,.16,.55,xx,.48,0,blue,g);box(.55,.78,.16,xx,.91,-.22,blue,g);box(.12,.78,.2,xx-.31,.9,-.22,trim,g);box(.12,.78,.2,xx+.31,.9,-.22,trim,g);box(.5,.045,.36,xx,.56,.25,mat(0x9fb5bd),g);box(.035,.03,.35,xx-.2,.59,.25,mat(0x263941),g)}}
+for(let z=-9;z<=8;z+=2.6){makeSeatRow(-1.35,z);makeSeatRow(1.35,z)}
+// Small aisle floor strips
+box(.12,.018,32,0,-.02,0,mat(0x9bb7bc),cabin);
+const loader=new GLTFLoader();let loaded=0;const total=2;
+function normalizeModel(model,height){const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const scale=height/Math.max(s.y,.001);model.scale.setScalar(scale);model.position.set(-c.x*scale,-b.min.y*scale,-c.z*scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return model}
+function loadAsset(url,onReady,label){loader.load(url,g=>{onReady(g.scene);loaded++;loadtext.textContent=label+' загружено';if(loaded===total){setTimeout(()=>loading.style.display='none',450)}},undefined,e=>{loaded++;err.textContent='Не удалось загрузить внешний GLB; оставили встроенную модель сидений. '+(e?.message||'');if(loaded===total)setTimeout(()=>loading.style.display='none',700)})}
+loadAsset('https://mint.gg/free-3d-models/download/airplane-cockpit-instrument-panel.glb',m=>{normalizeModel(m,2.4);m.position.set(0,0,-14.5);m.rotation.y=Math.PI;cabin.add(m)},'Кабина пилотов');
+loadAsset('https://mint.gg/free-3d-models/download/airplane-passenger-seat-row.glb',m=>{const base=normalizeModel(m,1.2);for(let z=-9;z<=8;z+=2.6){for(const x of [-1.35,1.35]){const clone=base.clone(true);clone.position.set(x,0,z);cabin.add(clone)}}},'Пассажирские кресла');
+const keys={};let yaw=0,pitch=0,locked=false,drag=null;const radius=2.55;
+renderer.domElement.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&!locked)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-1.05,1.05)}});
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length)drag={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(!drag||!e.touches.length)return;const t=e.touches[0];yaw-=(t.clientX-drag.x)*.004;pitch=THREE.MathUtils.clamp(pitch-(t.clientY-drag.y)*.003,-1.05,1.05);drag={x:t.clientX,y:t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>drag=null);
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const on=e=>{e.preventDefault();keys[b.dataset.key]=true};const off=()=>keys[b.dataset.key]=false;b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
+document.getElementById('center').onclick=()=>{camera.position.set(0,1.65,13);yaw=0;pitch=0};
+let last=performance.now();function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const speed=keys.ShiftLeft||keys.ShiftRight?6.0:3.2;camera.position.x+= (Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-2.55,2.55);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-18,18);camera.position.y=1.65;camera.rotation.set(pitch,yaw,0);where.textContent=camera.position.z < -11 ? 'КАБИНА ПИЛОТОВ' : camera.position.z > 15 ? 'ХВОСТОВАЯ ЧАСТЬ' : 'ПАССАЖИРСКИЙ САЛОН';renderer.render(scene,camera)}requestAnimationFrame(animate);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))}addEventListener('resize',resize);
+</script></body></html>
