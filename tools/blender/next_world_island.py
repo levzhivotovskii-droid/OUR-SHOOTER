@@ -68,7 +68,7 @@ def terrain():
         for i in range(N):
             a=math.tau*i/N
             edge=1+.075*math.sin(5*a+0.4)+.045*math.sin(9*a-1.1)+.025*math.cos(13*a)
-            r=12.4*t*edge
+            r=9.4*t*edge
             x=r*math.cos(a);y=r*math.sin(a)
             z=4.2 + .75*math.sin(2*a+1)*t**1.5 + .42*math.cos(5*a)*t**2 + .35*math.sin(3*a+1)*t**3
             if t>.78:z-=.25*((t-.78)/.22)**1.5
@@ -80,11 +80,11 @@ def terrain():
     faces.append(tuple(range(N-1,-1,-1)))
     mesh=bpy.data.meshes.new("Organic triangulated meadow");mesh.from_pydata(verts,[],faces);mesh.materials.append(M["grass"]);mesh.materials.append(M["grass2"])
     obj=bpy.data.objects.new("Island crown | sculpted meadow",mesh);bpy.context.collection.objects.link(obj)
-    for p in mesh.polygons:p.material_index=1 if random.random()<.17 else 0
+    for p in mesh.polygons:p.material_index=0
     sub=obj.modifiers.new("Terrain smoothing","SUBSURF");sub.levels=1
     sol=obj.modifiers.new("Earth mantle","SOLIDIFY");sol.thickness=.65
     # Tapered, broken rock mass below the crown, with faceted strata.
-    profile=[(0,4.0),(7.5,3.8),(10.7,2.8),(10.0,1.4),(7.8,-1.0),(5.6,-3.3),(3.1,-5.2),(0,-6.2)]
+    profile=[(0,4.0),(6.0,3.8),(8.2,2.8),(7.7,1.4),(6.0,-1.0),(4.3,-3.3),(2.4,-5.2),(0,-6.2)]
     vv=[];ff=[];N2=72
     for k,(rad,z) in enumerate(profile):
         for i in range(N2):
@@ -100,15 +100,15 @@ def terrain():
     for p in me.polygons:p.material_index=random.choices([0,1,2],[.62,.29,.09])[0]
     bevel=ob.modifiers.new("Weathered rock edges","BEVEL");bevel.width=.12;bevel.segments=2
     # Strata bands follow the cliff contours in broken segments.
-    for z,rad in [(2.8,10.1),(1.2,9.1),(-.8,7.4),(-2.7,5.5)]:
+    for z,rad in [(2.8,7.8),(1.2,7.0),(-.8,5.7),(-2.7,4.2)]:
         for i in range(24):
             a=math.tau*i/24
             rr=rad*(1+.04*math.sin(5*a))
             o=uv("Cliff | mineral outcrop",(rr*math.cos(a),rr*math.sin(a),z+.13*math.sin(3*a)),(.65,.34,.20),M["rock3"] if i%4==0 else M["rock2"],1)
             o.rotation_euler[2]=a
     # Hanging stone teeth beneath the island.
-    for i in range(17):
-        a=math.tau*i/17;r=random.uniform(3.2,8.0);z=random.uniform(-4.4,-2.3);h=random.uniform(1.0,3.2)
+    for i in range(13):
+        a=math.tau*i/13;r=random.uniform(2.6,6.2);z=random.uniform(-4.4,-2.3);h=random.uniform(1.0,3.2)
         o=cone("Island underside | broken hanging shard",(r*math.cos(a),r*math.sin(a),z-h/2),random.uniform(.45,.9),.04,h,M["rock"],7);o.rotation_euler[1]=random.uniform(-.3,.3)
 
 def pine(x,y,s=1):
@@ -194,14 +194,14 @@ def clouds():
 def build():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
     # A bare, weather-beaten floating island: no buildings, trees, shrines or props.
-    M["grass"].diffuse_color=(.105,.145,.105,1)
+    M["grass"].diffuse_color=(.30,.48,.22,1)
     p=M["grass"].node_tree.nodes.get("Principled BSDF")
     p.inputs["Base Color"].default_value=(.105,.145,.105,1)
     p.inputs["Roughness"].default_value=.94
-    M["rock"].diffuse_color=(.105,.125,.14,1)
+    M["rock"].diffuse_color=(.30,.34,.36,1)
     M["rock"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.105,.125,.14,1)
-    M["rock2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.22,.22,.205,1)
-    M["rock3"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.31,.30,.27,1)
+    M["rock2"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.43,.40,.34,1)
+    M["rock3"].node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.58,.53,.43,1)
     terrain()
     # Add subtle geological roughness to the crown so it reads less like a toy.
     crown=bpy.data.objects.get("Island crown | sculpted meadow")
@@ -209,12 +209,12 @@ def build():
         tex=bpy.data.textures.new("Rain-carved terrain noise",type="CLOUDS")
         tex.noise_scale=1.35;tex.noise_depth=2
         dis=crown.modifiers.new("Eroded natural surface","DISPLACE")
-        dis.texture=tex;dis.strength=.22;dis.mid_level=.52
+        dis.texture=tex;dis.strength=.035;dis.mid_level=.52
         sub=crown.modifiers.get("Terrain smoothing")
-        if sub:sub.levels=2
+        if sub:sub.levels=1
     # Sparse gravel and fractured stone on the otherwise empty plateau.
-    for i in range(95):
-        a=random.random()*math.tau;r=random.uniform(2.0,11.4)
+    for i in range(42):
+        a=random.random()*math.tau;r=random.uniform(1.8,8.8)
         x=r*math.cos(a);y=r*math.sin(a)
         o=uv("Bare island | scattered wet scree",(x,y,4.35+random.uniform(-.02,.08)),
              (random.uniform(.08,.34),random.uniform(.08,.27),random.uniform(.035,.12)),
@@ -223,28 +223,19 @@ def build():
     # A cold, overcast sky and soft diffuse light.
     world=bpy.context.scene.world;world.use_nodes=True
     bg=world.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value=(.095,.13,.18,1)
-    bg.inputs["Strength"].default_value=.42
+    bg.inputs["Color"].default_value=(.55,.72,.90,1)
+    bg.inputs["Strength"].default_value=.8
     bpy.ops.object.light_add(type="AREA",location=(-10,-8,24));light=bpy.context.object
-    light.name="Storm sky | broad diffuse light";light.data.energy=3100
-    light.data.shape="DISK";light.data.size=22
+    light.name="Bright sky | soft daylight";light.data.energy=5200
+    light.data.shape="DISK";light.data.size=30
     light.rotation_euler=(math.radians(18),0,math.radians(-18))
-    # Rain streaks in the camera view, with varied lengths and slight wind slant.
-    rain=material("Weather | rain streaks",(.34,.42,.48),.25,.05)
-    for i in range(420):
-        x=random.uniform(-18,18);y=random.uniform(-18,18);z=random.uniform(7,23)
-        length=random.uniform(.28,.85)
-        rod("Weather | falling rain", (x,y,z),(x-.12,y+.04,z-length),random.uniform(.008,.015),rain)
-    # A few low storm-cloud banks frame the island without hiding its silhouette.
-    for cx,cy,cz,scale in [(-18,-5,1,1.15),(17,-1,2,1.0),(-12,15,0,1.0),(12,16,-1,1.15),(0,-20,-1,1.1)]:
-        for i in range(7):
-            a=i*math.tau/7
-            uv("Storm clouds | low mist bank",
-               (cx+math.cos(a)*1.8*scale,cy+math.sin(a)*1.2*scale,cz+random.uniform(-.2,.2)),
-               (1.9*scale,1.5*scale,.72*scale),M["cloud"],2)
+    # Bright, clear daytime atmosphere: no rain, no storm clouds.
+    bpy.ops.object.light_add(type="SUN",location=(0,0,18))
+    sun=bpy.context.object;sun.name="Clear day | warm sunlight";sun.data.energy=2.0
+    sun.rotation_euler=(math.radians(24),math.radians(-18),math.radians(-28))
     bpy.ops.object.camera_add(location=(28,-36,23));cam=bpy.context.object
     direction=Vector((0,0,-.2))-cam.location
-    cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=48
+    cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=55
     scene=bpy.context.scene;scene.camera=cam;scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=1600;scene.render.resolution_y=1200;scene.render.resolution_percentage=100
     scene.view_settings.view_transform="AgX"
@@ -257,5 +248,5 @@ def build():
     bpy.ops.wm.save_as_mainfile(filepath=blend)
     bpy.ops.render.render(write_still=True)
     bpy.ops.export_scene.gltf(filepath=glb,export_format="GLB",use_selection=True,export_apply=True,export_materials="EXPORT")
-    print("RAINY EMPTY ISLAND READY",blend,glb,scene.render.filepath)
+    print("BRIGHT 20M EMPTY ISLAND READY",blend,glb,scene.render.filepath)
 if __name__=="__main__":build()
