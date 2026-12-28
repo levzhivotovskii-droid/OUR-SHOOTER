@@ -92,7 +92,7 @@ function nextSpot(){const p=spots[buildCount%spots.length];buildCount++;return {
 function addTree(x,z,magic=false){
  const group=new THREE.Group();group.position.set(x,4.55,z);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.21,1.35,8),new THREE.MeshStandardMaterial({color:0x79502c}));trunk.position.y=.65;group.add(trunk);
- for(let i=0;i<3;i++){const mat=new THREE.MeshStandardMaterial({color:magic?[0x39cfa2,0x52e6c6,0x9af5d5][i]:[0x397c45,0x286b3b,0x205d39][i],roughness:.8,emissive:magic?0x126b52:0x000000,emissiveIntensity:magic?.55:0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.0-i*.16,1.35,9),mat);crown.position.y=1.35+i*.55;group.add(crown)}
+ for(let i=0;i<3;i++){const mat=new THREE.MeshStandardMaterial({color:magic?[0x39cfa2,0x52e6c6,0x9af5d5][i]:[0x397c45,0x286b3b,0x205d39][i],roughness:.8,emissive:magic?0x126b52:0x000000,emissiveIntensity:magic ? .55 : 0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.0-i*.16,1.35,9),mat);crown.position.y=1.35+i*.55;group.add(crown)}
  if(magic){const glow=new THREE.PointLight(0x64ffca,1.5,5);glow.position.y=2.2;group.add(glow);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshStandardMaterial({color:0xa5ffe0,emissive:0x36dba9,emissiveIntensity:1.6}));orb.position.y=3.35;group.add(orb);magicTrees++}
  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(group)
 }
