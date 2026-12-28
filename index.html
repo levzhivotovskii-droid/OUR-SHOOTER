@@ -355,13 +355,13 @@ function moveUpdate(dt){
  if(settings.sway&&heldWeapon){const moving=!!(f||s);heldWeapon.position.y=-.49+(moving?Math.sin(performance.now()*.009)*.016:0);heldWeapon.position.x=.56+(moving?Math.cos(performance.now()*.006)*.012:0)}
  $('coords').textContent='X '+camera.position.x.toFixed(0)+' · Z '+camera.position.z.toFixed(0);
 }
-function animateWorld(){
- requestAnimationFrame(animateWorld);if(!worldReady)return;const dt=Math.min(worldClock.getDelta(),.04);moveUpdate(dt);worldAnim+=dt;
+let lastWorldFrame=0;function animateWorld(now=0){
+ requestAnimationFrame(animateWorld);if(!worldReady)return;if(settings.fps==='30'&&now-lastWorldFrame<32)return;lastWorldFrame=now;const dt=Math.min(worldClock.getDelta(),.04);moveUpdate(dt);worldAnim+=dt;
  bots.forEach(b=>{if(b.active){b.root.position.x=b.baseX+Math.sin(worldAnim*.55+b.phase)*.42;b.root.position.y=Math.sin(worldAnim*2+b.phase)*.045;b.root.rotation.y=Math.sin(worldAnim*.4+b.phase)*.13}});
  renderer.render(scene,camera);
 }
 createWorld();animateWorld();
-$('worldCanvas').addEventListener('click',()=>{if(matchActive&&matchMedia('(pointer:fine)').matches&&$('worldCanvas').requestPointerLock)$('worldCanvas').requestPointerLock()});
+$('worldCanvas').addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&$('worldCanvas').requestPointerLock)$('worldCanvas').requestPointerLock()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===$('worldCanvas'));
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0019,-1.22,1.22)}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
