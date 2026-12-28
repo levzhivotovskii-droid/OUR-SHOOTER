@@ -27,12 +27,28 @@ button:hover,.back:hover{background:#164448}.mobile{display:none;position:fixed;
 <div class="top"><div class="brand">NEXT <span>WORLD</span></div><div class="status"><b>● ЛОКАЦИЯ ОТКРЫТА</b><br>МОЙ НЕБЕСНЫЙ ОСТРОВ</div></div>
 <div class="help" id="help">WASD — исследуй остров · мышь — обзор. Строй своё королевство: расширяй землю и размещай магические объекты.</div>
 <div class="actions"><a class="back" href="index.html">← МЕНЮ</a><button id="reset">К ДОМУ</button></div>
-<div id="kingdom" style="position:fixed;z-index:5;right:18px;top:82px;width:210px;padding:13px;border:1px solid #9ed5c477;border-radius:14px;background:#07171bdc;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0004">
-<div style="font-weight:900;letter-spacing:1px;margin-bottom:5px">МОЁ КОРОЛЕВСТВО</div><div id="landcount" style="font-size:12px;color:#b9d8cd;margin-bottom:10px">Земля: 1 остров</div>
-<button id="expand" style="width:100%;margin-bottom:7px">＋ Расширить остров</button><button id="crystal" style="width:100%;margin-bottom:7px">✧ Поставить кристалл</button><button id="tree" style="width:100%;margin-bottom:7px">♧ Вырастить древо</button><button id="tower" style="width:100%">⌂ Построить башню</button>
-<div id="buildmsg" style="font-size:11px;color:#b9d8cd;margin-top:9px;line-height:1.4">Выбери улучшение — оно появится на свободном участке.</div></div>
+<button id="shopToggle" aria-label="Открыть магазин" style="position:fixed;z-index:6;right:18px;top:82px;padding:12px 16px;background:#123d37;border:1px solid #9ed5c4aa">＋ Добавить предметы</button>
+<aside id="kingdom" style="position:fixed;z-index:7;right:18px;top:132px;width:250px;max-height:calc(100vh - 155px);overflow:auto;padding:14px;border:1px solid #9ed5c477;border-radius:14px;background:#07171beF;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005;display:none">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>МАГАЗИН ОСТРОВА</b><button id="shopClose" style="padding:5px 9px">✕</button></div>
+<div id="coins" style="font-size:14px;color:#ffe28a;font-weight:900;margin-bottom:8px">✦ 200 монет</div>
+<div id="landcount" style="font-size:12px;color:#b9d8cd;margin-bottom:10px">Территория: 1 остров</div>
+<div style="font-size:11px;color:#b9d8cd;margin:0 0 7px">ВЫБЕРИ, ЧТО ПОСТРОИТЬ</div>
+<div class="shoplist">
+<button class="buy" data-item="tree">🌳 Обычное дерево <b>25 ✦</b></button>
+<button class="buy" data-item="magicTree">✨ Волшебное дерево <b>60 ✦</b></button>
+<button class="buy" data-item="house">⌂ Дом <b>100 ✦</b></button>
+<button class="buy" data-item="crystal">💎 Кристалл <b>40 ✦</b></button>
+<button class="buy" data-item="tower">🏰 Башня <b>130 ✦</b></button>
+<button class="buy" data-item="expand">＋ Расширить остров <b>120 ✦</b></button>
+</div>
+<div id="buildmsg" style="font-size:11px;color:#b9d8cd;margin-top:10px;line-height:1.45">Волшебные деревья приносят 5 монет каждые 10 секунд.</div>
+</aside>
+<style>
+.shoplist{display:grid;gap:7px}.shoplist .buy{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:10px;font-size:12px;background:#103238;border-color:#80cdb355}.shoplist .buy b{color:#ffe28a;white-space:nowrap}
+@media(max-width:700px){#kingdom{right:8px!important;top:124px!important;width:220px!important;max-height:calc(100vh - 205px)!important;padding:10px!important}#shopToggle{right:8px!important;top:72px!important;padding:9px 10px!important;font-size:11px}.shoplist .buy{font-size:11px;padding:8px}.help{max-width:calc(100% - 18px)}}
+</style>
 <div class="mobile" id="mobile"><button class="up" data-key="forward">▲</button><button class="left" data-key="left">◀</button><button class="down" data-key="back">▼</button><button class="right" data-key="right">▶</button></div>
-<div id="loading"><div class="loadbox"><h1>NEXT <span>WORLD</span></h1><p>Загружаем твой летающий остров, дом, водопады и магическую рощу…</p><div class="bar"><i></i></div><div id="loadtext">Подключаем 3D-мир</div><div id="error"></div></div></div>
+<div id="loading"><div class="loadbox"><h1>NEXT <span>WORLD</span></h1><p>Загружаем твой пустой летающий остров…</p><div class="bar"><i></i></div><div id="loadtext">Подключаем 3D-мир</div><div id="error"></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -62,35 +78,60 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const 
 document.getElementById('reset').onclick=()=>{camera.position.set(0,6.2,15.2);yaw=0;pitch=0};
 
 let buildCount=0,landCount=1;
-function placeCrystal(){
- const x=2.2+(buildCount%3)*1.15,z=-5.4-Math.floor(buildCount/3)*1.2;
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.28,8),new THREE.MeshStandardMaterial({color:0xb69a65,roughness:.65}));base.position.set(x,4.62,z);scene.add(base);
- const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.58,0),new THREE.MeshStandardMaterial({color:0x55e6ef,metalness:.25,roughness:.18,emissive:0x147b8b,emissiveIntensity:1.4}));gem.position.set(x,5.25,z);gem.rotation.z=.2;scene.add(gem);buildCount++;
+const prices={tree:25,magicTree:60,house:100,crystal:40,tower:130,expand:120};
+const labels={tree:"Обычное дерево",magicTree:"Волшебное дерево",house:"Дом",crystal:"Кристалл",tower:"Башня",expand:"Расширение острова"};
+let coins=Number(localStorage.getItem("nw-coins")||200),magicTrees=0,magicTimer=0;
+const coinEl=document.getElementById("coins"),msgEl=document.getElementById("buildmsg");
+function updateCoins(){coinEl.textContent="✦ "+coins+" монет";localStorage.setItem("nw-coins",String(coins))}
+updateCoins();
+const shop=document.getElementById("kingdom");
+document.getElementById("shopToggle").onclick=()=>shop.style.display="block";
+document.getElementById("shopClose").onclick=()=>shop.style.display="none";
+const spots=[[-6,-4],[-3,-6],[0,-6],[3,-5],[6,-3],[-6,0],[-3,2],[0,3],[4,3],[6,1],[-1,6],[3,6]];
+function nextSpot(){const p=spots[buildCount%spots.length];buildCount++;return {x:p[0],z:p[1]}}
+function addTree(x,z,magic=false){
+ const group=new THREE.Group();group.position.set(x,4.55,z);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.21,1.35,8),new THREE.MeshStandardMaterial({color:0x79502c}));trunk.position.y=.65;group.add(trunk);
+ for(let i=0;i<3;i++){const mat=new THREE.MeshStandardMaterial({color:magic?[0x39cfa2,0x52e6c6,0x9af5d5][i]:[0x397c45,0x286b3b,0x205d39][i],roughness:.8,emissive:magic?0x126b52:0x000000,emissiveIntensity:magic?.55:0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.0-i*.16,1.35,9),mat);crown.position.y=1.35+i*.55;group.add(crown)}
+ if(magic){const glow=new THREE.PointLight(0x64ffca,1.5,5);glow.position.y=2.2;group.add(glow);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshStandardMaterial({color:0xa5ffe0,emissive:0x36dba9,emissiveIntensity:1.6}));orb.position.y=3.35;group.add(orb);magicTrees++}
+ group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(group)
 }
-function placeTree(){
- const x=-7.4+(buildCount%3)*1.1,z=-4.5-Math.floor(buildCount/3)*1.2;
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.45,8),new THREE.MeshStandardMaterial({color:0x68401e}));trunk.position.set(x,5.1,z);scene.add(trunk);
- for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.0-i*.17,1.5,9),new THREE.MeshStandardMaterial({color:i===1?0x397c45:0x205d39,roughness:.9}));crown.position.set(x,5.9+i*.62,z);scene.add(crown)}buildCount++;
+function addCrystal(x,z){
+ const g=new THREE.Group();g.position.set(x,4.55,z);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.25,8),new THREE.MeshStandardMaterial({color:0xb69a65,roughness:.65}));base.position.y=.13;g.add(base);
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.58),new THREE.MeshStandardMaterial({color:0x55e6ef,metalness:.25,roughness:.18,emissive:0x147b8b,emissiveIntensity:1.4}));gem.position.y=.85;g.add(gem);gem.rotation.z=.2;scene.add(g)
 }
-function placeTower(){
- const x=0,z=-7.2;const stone=new THREE.MeshStandardMaterial({color:0xd0bd91,roughness:.8}),roof=new THREE.MeshStandardMaterial({color:0x244d62,roughness:.55});
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.65,.8,2.5,8),stone);body.position.set(x,5.85,z);scene.add(body);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(1.0,1.25,8),roof);cap.position.set(x,7.65,z);scene.add(cap);buildCount++;
+function addHouse(x,z){
+ const g=new THREE.Group();g.position.set(x,4.55,z);
+ const stone=new THREE.MeshStandardMaterial({color:0xd0bd91,roughness:.85}),wood=new THREE.MeshStandardMaterial({color:0x80552f,roughness:.9}),roof=new THREE.MeshStandardMaterial({color:0x315e70,roughness:.6});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.9,2.1),wood);body.position.y=1;g.add(body);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(2.8,.25,2.4),stone);foundation.position.y=.15;g.add(foundation);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(1.9,1.15,4),roof);cap.position.y=2.5;cap.rotation.y=Math.PI/4;g.add(cap);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.55,1.2,.08),wood);door.position.set(0,.75,-1.08);g.add(door);
+ const windowMat=new THREE.MeshStandardMaterial({color:0xffd77c,emissive:0x8a5a20,emissiveIntensity:.5});
+ for(const wx of [-.78,.78]){const win=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.07),windowMat);win.position.set(wx,1.2,-1.09);g.add(win)}
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g)
+}
+function addTower(x,z){
+ const g=new THREE.Group();g.position.set(x,4.55,z);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.65,.8,2.5,8),new THREE.MeshStandardMaterial({color:0xd0bd91,roughness:.8}));body.position.y=1.25;g.add(body);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(1,1.25,8),new THREE.MeshStandardMaterial({color:0x244d62}));cap.position.y=3.12;g.add(cap);scene.add(g)
 }
 function expandLand(){
- const side=landCount%2===1?1:-1;const offset=Math.ceil(landCount/2)*4.2;const x=side*(11.7+offset*.55),z=(landCount%3-1)*3.1;
- const rock=new THREE.Mesh(new THREE.CylinderGeometry(3.1,2.0,2.1,9,2),new THREE.MeshStandardMaterial({color:0x454d4b,roughness:1}));rock.position.set(x,1.4,z);rock.rotation.z=.12;scene.add(rock);
+ const side=landCount%2===1?1:-1,offset=Math.ceil(landCount/2)*4.2,x=side*(11.7+offset*.55),z=(landCount%3-1)*3.1;
+ const rock=new THREE.Mesh(new THREE.CylinderGeometry(3.1,2,2.1,9,2),new THREE.MeshStandardMaterial({color:0x454d4b,roughness:1}));rock.position.set(x,1.4,z);scene.add(rock);
  const top=new THREE.Mesh(new THREE.CylinderGeometry(3.05,3.05,.42,12),new THREE.MeshStandardMaterial({color:0x547b45,roughness:1}));top.position.set(x,2.55,z);scene.add(top);
- const bridge=new THREE.Mesh(new THREE.BoxGeometry(3.8,.22,1.15),new THREE.MeshStandardMaterial({color:0x987044,roughness:.85}));bridge.position.set(side*(10.5+offset*.45),4.45,z);scene.add(bridge);
- landCount++;document.getElementById('landcount').textContent='Земля: '+landCount+' острова';buildCount++;
+ landCount++;document.getElementById("landcount").textContent="Территория: "+landCount+" острова"
 }
-document.getElementById('expand').onclick=()=>{expandLand();document.getElementById('buildmsg').textContent='Новая земля добавлена! Продолжай развивать своё государство.'};
-document.getElementById('crystal').onclick=()=>{placeCrystal();document.getElementById('buildmsg').textContent='Магический кристалл установлен.'};
-document.getElementById('tree').onclick=()=>{placeTree();document.getElementById('buildmsg').textContent='На острове выросло волшебное древо.'};
-document.getElementById('tower').onclick=()=>{placeTower();document.getElementById('buildmsg').textContent='Башня добавлена в твоё королевство.'};
-
+document.querySelectorAll(".buy").forEach(btn=>btn.onclick=()=>{
+ const item=btn.dataset.item,price=prices[item];
+ if(coins<price){msgEl.textContent="Не хватает монет! Нужно ещё "+(price-coins)+" ✦.";return}
+ coins-=price;updateCoins();
+ if(item==="expand"){expandLand()}else{const p=nextSpot();if(item==="tree")addTree(p.x,p.z,false);if(item==="magicTree")addTree(p.x,p.z,true);if(item==="crystal")addCrystal(p.x,p.z);if(item==="house")addHouse(p.x,p.z);if(item==="tower")addTower(p.x,p.z)}
+ msgEl.textContent=labels[item]+" построено за "+price+" ✦.";
+});
 let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
- if(ready){const f=(keys.KeyW||keys.ArrowUp||keys.forward?1:0)-(keys.KeyS||keys.ArrowDown||keys.back?1:0),s=(keys.KeyD||keys.ArrowRight||keys.right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.left?1:0);const speed=6.0*dt;
+ if(ready){magicTimer+=dt;if(magicTimer>=10){const earned=magicTrees*5;if(earned){coins+=earned;updateCoins();msgEl.textContent="Волшебные деревья принесли +"+earned+" ✦!";}magicTimer%=10;}const f=(keys.KeyW||keys.ArrowUp||keys.forward?1:0)-(keys.KeyS||keys.ArrowDown||keys.back?1:0),s=(keys.KeyD||keys.ArrowRight||keys.right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.left?1:0);const speed=6.0*dt;
  camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11.2,11.2);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-11.2,11.2);camera.position.y=6.2;camera.rotation.set(pitch,yaw,0,'YXZ')}
  renderer.render(scene,camera)}
