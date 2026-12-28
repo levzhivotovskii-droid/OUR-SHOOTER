@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="4" seed="23" stitchTiles="stitch"/><feColorMatrix values="1.4 0 0 0 -.18 0 1.5 0 0 -.22 0 0 1.1 0 -.12 0 0 0 1 0"/></filter><filter id="fine"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="8" stitchTiles="stitch"/></filter></defs>
+<rect width="512" height="512" fill="#426d2d"/><rect width="512" height="512" filter="url(#n)" opacity=".72"/>
+<g opacity=".24" fill="#b3c982"><path d="M22 90l5-25 4 25 8-18-3 22zM88 240l7-30 3 28 9-17-4 23zM178 70l5-26 5 27 8-17-3 21zM286 180l5-28 4 28 8-16-3 22zM420 95l6-30 4 29 9-17-4 23zM350 390l6-28 4 29 8-17-3 22zM120 440l6-28 4 29 8-17-3 22zM470 280l5-25 5 26 8-15-3 20z"/></g>
+<rect width="512" height="512" filter="url(#fine)" opacity=".16"/>
+<g fill="#d2d99a" opacity=".22"><circle cx="47" cy="170" r="2"/><circle cx="139" cy="28" r="2"/><circle cx="221" cy="320" r="2"/><circle cx="388" cy="245" r="2"/><circle cx="455" cy="462" r="2"/><circle cx="302" cy="470" r="2"/></g></svg>
