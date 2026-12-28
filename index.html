@@ -1,87 +1,419 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>OUR SHOOTER — 3D</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>OUR SHOOTER — FRONTIER UPDATE</title>
 <style>
-:root{--bg:#070d13;--panel:#101c27;--line:#29404c;--cyan:#62e2d5;--gold:#f2c56b;--muted:#9bb0bd}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#17323d,#080e15 58%);color:#eff7f8;font:15px system-ui,Arial;min-height:100vh}header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;background:#071018ed;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.logo{font-size:21px;font-weight:950;letter-spacing:3px}.logo b{color:var(--cyan)}.profile{color:var(--muted);font-size:13px}main{max-width:1450px;margin:22px auto;padding:0 20px;display:grid;grid-template-columns:205px 1fr;gap:18px}nav,.panel{background:#101b25ed;border:1px solid var(--line);border-radius:13px}nav{padding:12px;height:max-content;position:sticky;top:82px}nav button{display:block;width:100%;padding:13px 12px;border:0;border-radius:8px;background:transparent;color:#aabdc7;text-align:left;font:inherit;cursor:pointer}nav button.active,nav button:hover{background:#1b3440;color:var(--cyan)}.view{display:none}.view.active{display:block}.hero{padding:28px;border:1px solid #345866;border-radius:15px;background:linear-gradient(115deg,#183a43,#142431 65%,#26323a);display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:205px}.tag{color:var(--gold);letter-spacing:2px;font-size:11px;font-weight:800}h1{font-size:clamp(30px,5vw,55px);line-height:1;margin:12px 0}.muted{color:var(--muted)}.btn{background:var(--cyan);color:#071517;border:0;border-radius:8px;padding:12px 19px;font-weight:900;cursor:pointer}.btn.secondary{background:#263d49;color:#eaf5f5;border:1px solid #45606c}.btn:disabled{opacity:.4;cursor:not-allowed}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.stat,.tile{padding:17px;border-radius:11px;background:#111e29;border:1px solid var(--line)}.stat strong{display:block;font-size:25px;color:var(--cyan)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.weapon-card{background:#14232e;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.weapon-card canvas{width:100%;height:130px;display:block;background:radial-gradient(ellipse,#243f4b,#0d1821);border-radius:8px}.weapon-card h3{margin:9px 0 2px}.rarity{font-size:11px;font-weight:900;letter-spacing:1px}.common{color:#c3d0d5}.rare{color:#68b9ff}.epic{color:#c68aff}.legendary{color:#ffca67}.case-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:16px}.case-art{min-height:320px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse,#284c56,#101a25 65%);border-radius:12px;border:1px solid #34535d}.crate{width:180px;height:145px;position:relative;transform:perspective(600px) rotateY(-20deg) rotateX(8deg);filter:drop-shadow(0 20px 20px #0009);transition:transform 1s}.crate .lid{height:34px;background:linear-gradient(90deg,#d4a84e,#ffe09a,#9d7134);border:4px solid #704f27;border-radius:8px 8px 2px 2px}.crate .body{height:108px;background:linear-gradient(90deg,#73532e,#d5a74d 35%,#805c2e);border:5px solid #5d4429;border-top:0;border-radius:0 0 12px 12px;display:grid;place-items:center;color:#fff2c6;font-weight:1000;font-size:23px;letter-spacing:3px;text-shadow:0 2px 5px #000}.case-art.opening .crate{transform:perspective(600px) rotateY(350deg) rotateX(18deg) translateY(-15px) scale(1.08)}.reel{height:150px;overflow:hidden;position:relative;background:#09131b;border:1px solid #39515c;border-radius:10px;margin:14px 0}.reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 12px var(--gold)}.reel-track{display:flex;align-items:center;gap:10px;height:100%;padding:10px;transition:transform 4.2s cubic-bezier(.08,.72,.08,1)}.reel-item{flex:0 0 125px;height:105px;border:1px solid var(--line);border-radius:8px;background:#152733;display:grid;place-items:center;text-align:center;font-size:12px;padding:5px}.reel-item b{font-size:11px}.notice{padding:12px;border-radius:9px;background:#172b35;color:#bad0d8;font-size:13px}.scene-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid #395763;background:#09131a}.scene-wrap canvas{display:block;width:100%;height: min(68vh,650px);min-height:390px}.hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 4px #000}.crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}.crosshair:before{width:2px;height:18px;left:8px}.crosshair:after{height:2px;width:18px;top:8px}.scene-help{padding:10px 0}.weapon-view{height:300px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse,#263f49,#0b141d);overflow:hidden}.weapon-view canvas{width:100%;height:100%;display:block}select{background:#172a35;color:white;border:1px solid #45606c;padding:9px;border-radius:7px}footer{text-align:center;color:#718793;padding:28px;font-size:12px}
-@media(max-width:760px){main{grid-template-columns:1fr;margin:12px auto;padding:0 10px}nav{position:static;display:flex;overflow:auto;gap:3px}nav button{white-space:nowrap;width:auto;padding:10px}.hero{flex-direction:column;align-items:flex-start}.stats{grid-template-columns:1fr 1fr}.case-layout{grid-template-columns:1fr}.scene-wrap canvas{height:55vh;min-height:350px}.profile{font-size:11px}}
-</style></head>
-<body><header><div class="logo">OUR <b>SHOOTER</b></div><div class="profile">НОВИЧОК · УР. <span id="level">1</span>　🪙 <span id="coins">500</span></div></header>
-<main><nav>
-<button class="active" data-view="home">⌂　Главная</button><button data-view="map">▧　3D карта</button><button data-view="armory">▣　Арсенал</button><button data-view="inventory">◈　Инвентарь</button><button data-view="settings">⚙　Настройки</button>
-</nav><section>
-<div class="view active" id="home"><div class="hero"><div><div class="tag">СЕЗОН 01 · НОВАЯ ЭРА</div><h1>ВОЙДИ В<br>НОВОЕ ИЗМЕРЕНИЕ.</h1><div class="muted">Исследуй 3D-полигон, собирай редкое снаряжение и создай свою коллекцию.</div></div><button class="btn" id="goMap">ВОЙТИ НА КАРТУ →</button></div>
-<div class="stats"><div class="stat"><span class="muted">УРОВЕНЬ</span><strong id="levelCard">01</strong><small class="muted">Профиль игрока</small></div><div class="stat"><span class="muted">МОНЕТЫ</span><strong id="coinsCard">500</strong><small class="muted">Игровая валюта</small></div><div class="stat"><span class="muted">КОЛЛЕКЦИЯ</span><strong id="countCard">0</strong><small class="muted">Предметов открыто</small></div></div>
-<div class="tile"><div class="tag">ПОДАРОК НОВИЧКУ</div><h2>Первый кейс уже ждёт тебя</h2><p class="muted">Бесплатный кейс новичка находится в инвентаре. Открой его и получи случайное 3D-оружие для своей коллекции.</p><button class="btn secondary" id="goInventory">ОТКРЫТЬ ИНВЕНТАРЬ</button></div></div>
-<div class="view" id="map"><div class="tag">OPEN ZONE · 3D EXPERIENCE</div><h2>ПОЛИГОН «СЕВЕРНЫЙ РУБЕЖ»</h2><div class="scene-wrap"><canvas id="world"></canvas><div class="hud"><span>SECTOR 01 · OUTPOST</span><span id="coords">X 0 · Z 0</span></div><div class="crosshair"></div></div><div class="scene-help muted">ПК: WASD — движение, мышь — обзор, клик по карте — захват управления, Esc — отпустить. На телефоне: проведи пальцем по экрану для обзора, кнопки движения появятся снизу.</div><div id="touchControls" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn secondary" data-move="forward">▲</button><button class="btn secondary" data-move="left">◀</button><button class="btn secondary" data-move="back">▼</button><button class="btn secondary" data-move="right">▶</button></div></div>
-<div class="view" id="armory"><div class="tag">3D COLLECTION</div><h2>АРСЕНАЛ</h2><p class="muted">Каждая модель — вымышленный игровой предмет с уникальным силуэтом и цветом.</p><div class="grid" id="armoryGrid"></div></div>
-<div class="view" id="inventory"><div class="tag">ТВОИ ПРЕДМЕТЫ</div><h2>ИНВЕНТАРЬ</h2><div class="case-layout"><div><div class="case-art" id="caseArt"><div class="crate"><div class="lid"></div><div class="body">OS · CASE</div></div></div><h3>Кейс новичка</h3><p class="muted">Один бесплатный кейс для каждого нового профиля. Внутри — случайный предмет из коллекции.</p><button class="btn" id="openCase">ОТКРЫТЬ БЕСПЛАТНЫЙ КЕЙС</button><div class="reel" id="reel" style="display:none"><div class="reel-track" id="reelTrack"></div></div><div id="caseResult" class="notice" style="margin-top:12px">Твой первый кейс готов к открытию.</div></div><div><h3>Моя коллекция <span class="muted" id="itemCount">(0)</span></h3><div id="inventoryGrid" class="grid"></div></div></div></div>
-<div class="view" id="settings"><div class="tile"><div class="tag">ГРАФИКА</div><h2>НАСТРОЙКИ</h2><p>Качество　<select id="quality"><option>Высокое</option><option>Среднее</option><option>Низкое</option></select></p><p>Частота кадров　<select id="fps"><option>60 FPS</option><option>30 FPS</option></select></p><label><input id="shadows" type="checkbox" checked> Динамические тени</label><p><button class="btn secondary" id="saveSettings">СОХРАНИТЬ</button> <span id="saved" class="muted"></span></p></div></div>
-</section></main><footer>OUR SHOOTER · 3D BROWSER BUILD · Прогресс хранится в этом браузере</footer>
+:root{--bg:#081018;--panel:#111e29;--panel2:#172936;--line:#2b4654;--cyan:#68e0d5;--gold:#edc16e;--muted:#9bb0bd;--red:#e77b70}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 68% 0,#1b3741 0,#0a141d 42%,#060b11 100%);color:#eff7f8;font:15px Inter,system-ui,Arial,sans-serif}
+body{min-height:100vh}button,select{font:inherit}button{cursor:pointer}header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 3vw;background:#071018f2;border-bottom:1px solid #263d49;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.logo{font-size:21px;font-weight:950;letter-spacing:3px}.logo b{color:var(--cyan)}.profilebar{display:flex;align-items:center;gap:14px;color:#bdcbd2;font-size:13px}.online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#76e1a3;box-shadow:0 0 9px #76e1a3;margin-right:5px}
+main{width:min(1500px,100%);margin:23px auto;padding:0 20px;display:grid;grid-template-columns:208px minmax(0,1fr);gap:18px}
+nav,.panel{background:linear-gradient(145deg,#13232edb,#0d1822f2);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px #0002}
+nav{padding:12px;height:max-content;position:sticky;top:85px}nav button{display:flex;gap:10px;align-items:center;width:100%;padding:13px 12px;border:0;border-radius:9px;background:transparent;color:#aabdc7;text-align:left;font-size:14px;transition:.18s}nav button .ico{width:20px;text-align:center;color:#8aa7b3}nav button.active,nav button:hover{background:#1b3642;color:var(--cyan)}nav button.active .ico{color:var(--cyan)}
+.content{min-width:0}.view{display:none}.view.active{display:block}.tag{color:var(--gold);letter-spacing:2px;font-size:11px;font-weight:900}.muted{color:var(--muted)}h1{font-size:clamp(34px,5vw,62px);line-height:.98;letter-spacing:-1.5px;margin:12px 0}h2{font-size:26px;margin:9px 0 8px}h3{margin:0 0 8px}.hero{padding:30px;border:1px solid #41626b;border-radius:16px;background:linear-gradient(112deg,#183d46 0%,#152a36 53%,#26323a 100%);display:flex;justify-content:space-between;align-items:center;gap:22px;min-height:235px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:310px;height:310px;border:1px solid #72dfd522;border-radius:50%;right:8%;top:-90px;box-shadow:0 0 0 25px #72dfd50a,0 0 0 60px #72dfd508}.hero-copy,.hero-actions{position:relative;z-index:1}.hero-copy{max-width:670px}.hero-copy p{color:#c0d0d5;max-width:560px;line-height:1.55}.hero-actions{min-width:190px;display:grid;gap:9px}
+.btn{background:linear-gradient(135deg,#70e7d8,#4dc4bd);color:#061416;border:0;border-radius:9px;padding:13px 18px;font-weight:900;box-shadow:0 7px 20px #51d1c52c;transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.secondary{background:#253d49;color:#eaf5f5;border:1px solid #496572;box-shadow:none}.btn.ghost{background:transparent;color:#c5d5da;border:1px solid #45606b;box-shadow:none}.btn.small{padding:9px 12px;font-size:12px}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.stat{padding:16px 18px;border-radius:12px;background:#101e29;border:1px solid var(--line)}.stat .label{font-size:11px;color:#91a9b5;letter-spacing:1px}.stat strong{display:block;font-size:28px;color:var(--cyan);margin:4px 0}.stat small{color:#859ba7}
+.panel{padding:19px;margin-top:14px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.panel-head .muted{font-size:12px}
+.feature-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-top:14px}.map-promo{padding:20px;border-radius:13px;border:1px solid #355763;background:linear-gradient(120deg,#182e39,#14232d);min-height:165px;position:relative;overflow:hidden}.map-promo:after{content:"";position:absolute;right:-20px;bottom:-75px;width:210px;height:210px;border:24px solid #6adcd41c;border-radius:50%}.map-promo p{max-width:440px;color:#aabdc7}.quick-case{padding:20px;border-radius:13px;border:1px solid #6b5938;background:linear-gradient(135deg,#3b3224,#172630)}
+.viewhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 0 15px}.viewhead p{margin:3px 0 0}.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mode-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#12222d;cursor:pointer;transition:.16s}.mode-card.selected{border-color:var(--cyan);background:#17343d;box-shadow:0 0 0 1px #68e0d522}.mode-card strong{display:block;font-size:18px}.mode-card span{font-size:12px;color:var(--muted)}.mode-card .mode-icon{font-size:24px;margin-bottom:9px}.map-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.map-card{border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:#14232e;color:white;text-align:left}.map-card.selected{border:2px solid var(--cyan)}.map-thumb{height:86px;position:relative;background:linear-gradient(150deg,#557b80,#233d48 50%,#162531)}.map-thumb.neon{background:linear-gradient(140deg,#382e5b,#176275 52%,#111a31)}.map-thumb.frost{background:linear-gradient(140deg,#b2d8d6,#577f98 50%,#24394e)}.map-thumb:after{content:"";position:absolute;left:15%;bottom:0;width:70%;height:44%;border:5px solid #13252e;background:#354b50;box-shadow:52px -25px 0 -7px #263b44,-45px -17px 0 -8px #3a5055}.map-info{padding:10px}.map-info strong{display:block}.map-info small{color:var(--muted)}
+.queuebox{display:none;margin-top:16px;padding:17px;border-radius:12px;border:1px solid #3b6269;background:#112b34}.queuebar{height:8px;background:#243c46;border-radius:8px;overflow:hidden;margin:12px 0}.queuebar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4dbeb6,#9df2c9);transition:width .2s}.queue-status{font-size:13px;color:#b8cbd1}
+.scene-frame{position:relative;border:1px solid #45636d;border-radius:14px;overflow:hidden;background:#0a141b;box-shadow:0 18px 45px #0005}.scene-frame canvas{width:100%;height:min(68vh,670px);min-height:400px;display:block;touch-action:none}.scene-top{position:absolute;left:13px;right:13px;top:12px;display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none;text-shadow:0 2px 6px #000}.scene-chip{padding:8px 11px;background:#08121bd9;border:1px solid #63808a66;border-radius:8px;font-size:11px;letter-spacing:1px}.scene-bottom{position:absolute;left:13px;right:13px;bottom:12px;display:flex;justify-content:space-between;align-items:end;gap:10px;pointer-events:none}.scene-bottom>*{pointer-events:auto}.crosshair{position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);pointer-events:none;opacity:.86}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 5px #000}.crosshair:before{width:2px;height:19px;left:8px}.crosshair:after{height:2px;width:19px;top:8px}.match-hud{display:none;align-items:center;gap:12px}.hudbox{background:#07121bdd;border:1px solid #4d6971;border-radius:9px;padding:8px 12px;min-width:82px}.hudbox b{display:block;font-size:20px;color:var(--cyan)}.hudbox small{font-size:10px;color:#a9bdc6}.map-controls{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.map-controls button{width:54px;height:46px;padding:0;touch-action:none}.mobile-tag{display:none}.scene-note{font-size:12px;line-height:1.5;margin:10px 0;color:#9eb2bc}
+.weapon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.weapon-card{background:linear-gradient(145deg,#162833,#0d1821);border:1px solid var(--line);border-radius:13px;padding:11px;overflow:hidden}.weapon-card canvas{width:100%;height:150px;display:block;border-radius:9px;background:radial-gradient(ellipse at 50% 55%,#2a4953,#101a23 72%)}.weapon-card h3{margin:10px 0 3px;font-size:15px}.weapon-card .desc{font-size:11px;color:var(--muted);min-height:30px}.rarity{font-size:10px;font-weight:900;letter-spacing:1px}.common{color:#c7d4da}.rare{color:#65bdff}.epic{color:#c88bff}.legendary{color:#ffd078}.my-tag{color:#80e7c2;font-size:10px;font-weight:800}
+.case-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.78fr);gap:14px}.case-tabs{display:grid;gap:9px}.case-tab{background:#12232e;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left;color:#eaf5f7}.case-tab.active{border-color:var(--gold);background:#292719}.case-tab:disabled{opacity:.48}.case-visual{min-height:210px;border:1px solid #74603a;border-radius:13px;background:radial-gradient(ellipse,#564327,#14232d 70%);display:grid;place-items:center;position:relative;overflow:hidden}.case-crate{width:155px;height:112px;position:relative;transform:perspective(600px) rotateY(-19deg) rotateX(7deg);filter:drop-shadow(0 20px 19px #0009);transition:transform .9s}.case-crate .lid{height:27px;border:4px solid #6e512a;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#a97932,#f5d17c,#9b702f)}.case-crate .base{height:83px;border:5px solid #644923;border-top:0;border-radius:0 0 9px 9px;background:linear-gradient(90deg,#74512b,#c99743 50%,#78542c);display:grid;place-items:center;font-size:20px;font-weight:1000;letter-spacing:2px;text-shadow:0 2px 5px #000}.case-visual.opening .case-crate{transform:perspective(600px) rotateY(330deg) rotateX(20deg) translateY(-13px) scale(1.1)}.reward-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.reward-choice{border:1px solid var(--line);background:#13232e;color:white;border-radius:9px;padding:8px 6px;text-align:center;font-size:11px;min-width:0}.reward-choice.selected{border-color:var(--gold);background:#342c1b}.reward-choice canvas{width:100%;height:65px;display:block;background:radial-gradient(ellipse,#324b52,#15222c);border-radius:6px;margin-bottom:7px}.reward-choice small{display:block;color:var(--muted);font-size:9px}.case-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}.case-log{font-size:12px;color:#bed0d5;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0d1921;margin-top:11px;min-height:42px}
+.mission-list{display:grid;gap:10px}.mission{padding:14px;border:1px solid var(--line);border-radius:11px;background:#12222d}.mission-top{display:flex;justify-content:space-between;gap:10px}.progress{height:6px;background:#283f49;border-radius:8px;overflow:hidden;margin-top:9px}.progress span{height:100%;display:block;background:var(--cyan);width:0}
+.profile-panel{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}.avatar{height:104px;width:104px;border-radius:18px;border:1px solid #52717c;background:linear-gradient(145deg,#2c5660,#182a37);display:grid;place-items:center;font-size:45px}
+select{background:#142934;color:white;border:1px solid #45616d;border-radius:8px;padding:10px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #29404a}.setting-row:last-child{border:0}.notice{font-size:12px;color:#b8cbd2;background:#172b34;border:1px solid #34525c;padding:11px;border-radius:9px;line-height:1.5}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#02080dcc;z-index:30;place-items:center;padding:18px}.modal{width:min(520px,100%);padding:24px;border:1px solid #45626c;background:linear-gradient(145deg,#172c38,#0b1720);border-radius:15px;box-shadow:0 25px 90px #0009}.result-score{font-size:48px;color:var(--cyan);font-weight:950}
+footer{text-align:center;color:#738a95;padding:30px 15px;font-size:11px;letter-spacing:1px}
+@media(max-width:940px){.weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:1fr}.case-layout{grid-template-columns:1fr}}
+@media(max-width:680px){header{height:60px;padding:0 12px}.logo{font-size:17px}.profilebar{gap:7px;font-size:11px}main{display:block;margin:11px auto;padding:0 9px}nav{position:sticky;top:60px;z-index:12;display:flex;overflow:auto;gap:3px;padding:6px;margin-bottom:12px}nav button{white-space:nowrap;display:flex;width:auto;padding:10px 11px;font-size:12px}nav button .ico{width:auto}.hero{padding:22px;min-height:0;display:block}.hero-actions{display:flex;min-width:0;margin-top:17px;flex-wrap:wrap}.hero-actions .btn{flex:1}.cards3{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:12px 9px}.stat strong{font-size:21px}.stat .label{font-size:9px}.stat small{font-size:9px}.mode-grid,.map-choice{grid-template-columns:1fr}.mode-card{display:flex;align-items:center;gap:12px}.mode-icon{margin:0!important}.weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.weapon-card{padding:8px}.weapon-card canvas{height:112px}.weapon-card h3{font-size:12px}.weapon-card .desc{font-size:10px}.scene-frame canvas{height:58vh;min-height:350px}.scene-bottom{bottom:9px}.scene-top{left:8px;right:8px;top:8px}.scene-chip{font-size:9px;padding:7px}.map-controls{display:flex}.mobile-tag{display:inline-flex}.reward-choices{gap:5px}.reward-choice{font-size:10px;padding:5px}.reward-choice canvas{height:54px}.profile-panel{grid-template-columns:80px 1fr}.avatar{width:76px;height:76px}.viewhead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
 <script>
 if(new URLSearchParams(location.search).get('reset')==='1'){
-  ['os3Coins','os3Level','os3Items','os3CaseUsed'].forEach(k=>localStorage.removeItem(k));
-  location.replace(location.pathname);
+ ['osCoins','osLevel','osBest','osSkin','os3Coins','os3Level','os3Items','os3CaseUsed','os3Matches','os4Coins','os4Level','os4Owned','os4Opened','os4Matches','os4Selected','os4CaseState'].forEach(k=>localStorage.removeItem(k));
+ location.replace(location.pathname);
 }
 </script>
+<header><div class="logo">OUR <b>SHOOTER</b></div><div class="profilebar"><span><i class="online-dot"></i>PROFILE: RECRUIT</span><span>УР. <b id="levelTop">1</b></span><span>◆ <b id="coinsTop">500</b></span></div></header>
+<main>
+<nav>
+<button class="active" data-view="home"><span class="ico">⌂</span>Главная</button>
+<button data-view="matchmaking"><span class="ico">◉</span>Матчи</button>
+<button data-view="world"><span class="ico">▧</span>3D карта</button>
+<button data-view="armory"><span class="ico">▣</span>Арсенал</button>
+<button data-view="cases"><span class="ico">◇</span>Кейсы</button>
+<button data-view="profile"><span class="ico">◎</span>Профиль</button>
+<button data-view="settings"><span class="ico">⚙</span>Настройки</button>
+</nav>
+<section class="content">
+<div class="view active" id="home">
+ <div class="hero"><div class="hero-copy"><div class="tag">FRONTIER UPDATE · SEASON 01</div><h1>СВОЯ ЗОНА.<br>СВОЯ ИСТОРИЯ.</h1><p>Исследуй детализированную 3D-локацию, собирай футуристическое снаряжение и выходи на тренировочные матчи.</p></div><div class="hero-actions"><button class="btn" id="heroMatch">НАЙТИ МАТЧ →</button><button class="btn secondary" id="heroWorld">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
+ <div class="cards3"><div class="stat"><div class="label">УРОВЕНЬ</div><strong id="levelHome">01</strong><small>Профиль рекрута</small></div><div class="stat"><div class="label">МОНЕТЫ</div><strong id="coinsHome">500</strong><small>Игровой баланс</small></div><div class="stat"><div class="label">МАТЧИ</div><strong id="matchesHome">0</strong><small>Завершено</small></div></div>
+ <div class="feature-grid"><div class="map-promo"><div class="tag">ОСНОВНАЯ ЛОКАЦИЯ</div><h2>HARBOR 09</h2><p>Промышленный порт, контейнерные дворы, смотровые башни и переулки старого терминала.</p><button class="btn secondary small" id="openMapHome">ОТКРЫТЬ КАРТУ</button></div><div class="quick-case"><div class="tag">НАБОР НОВИЧКА</div><h2>Твой первый кейс</h2><p class="muted">Выбери один из трёх видимых предметов. Никаких ставок и покупок.</p><button class="btn small" id="openCasesHome">ПОСМОТРЕТЬ НАГРАДЫ</button></div></div>
+ <div class="notice" style="margin-top:14px">Матч-подбор в этой браузерной версии заполняет свободные места ИИ-ботами. Реальные онлайн-игроки требуют отдельного игрового сервера.</div>
+</div>
+
+<div class="view" id="matchmaking">
+ <div class="viewhead"><div><div class="tag">QUICK PLAY</div><h2>Подбор матча</h2><p class="muted">Выбери формат и карту. Матч запускается с тренировочными ИИ-ботами.</p></div></div>
+ <div class="panel"><div class="panel-head"><h3>Формат матча</h3><span class="muted">Выбери режим</span></div><div class="mode-grid">
+  <button class="mode-card selected" data-mode="duel"><div class="mode-icon">⚔</div><div><strong>ДУЭЛЬ</strong><span>1 на 1 · короткий раунд</span></div></button>
+  <button class="mode-card" data-mode="trio"><div class="mode-icon">⬡</div><div><strong>КОМАНДЫ 3×3</strong><span>3 участника в каждой команде</span></div></button>
+  <button class="mode-card" data-mode="squad"><div class="mode-icon">▦</div><div><strong>КОМАНДЫ 5×5</strong><span>Полный состав команд</span></div></button>
+ </div></div>
+ <div class="panel"><div class="panel-head"><h3>Выбери локацию</h3><span class="muted">3 карты</span></div><div class="map-choice">
+  <button class="map-card selected" data-map="harbor"><div class="map-thumb"></div><div class="map-info"><strong>HARBOR 09</strong><small>Промышленный порт</small></div></button>
+  <button class="map-card" data-map="neon"><div class="map-thumb neon"></div><div class="map-info"><strong>NEON DISTRICT</strong><small>Ночной техно-квартал</small></div></button>
+  <button class="map-card" data-map="frost"><div class="map-thumb frost"></div><div class="map-info"><strong>FROSTLINE</strong><small>Северная станция</small></div></button>
+ </div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px"><button class="btn" id="findMatch">НАЙТИ МАТЧ</button><button class="btn secondary" id="cancelQueue" style="display:none">ОТМЕНА</button></div>
+ <div class="queuebox" id="queueBox"><div class="panel-head"><b id="queueTitle">Поиск участников</b><span id="queueTime" class="muted">0:00</span></div><div class="queuebar"><span id="queueProgress"></span></div><div class="queue-status" id="queueStatus">Проверяем доступные тренировочные комнаты…</div></div>
+ </div>
+</div>
+
+<div class="view" id="world">
+ <div class="viewhead"><div><div class="tag">3D FIELD · FREE ROAM</div><h2 id="mapTitle">HARBOR 09</h2><p class="muted">Свободное исследование карты и тренировочный полигон.</p></div><button class="btn secondary small" id="worldMatchBtn">НАЙТИ МАТЧ</button></div>
+ <div class="scene-frame" id="sceneFrame"><canvas id="worldCanvas"></canvas><div class="crosshair"></div>
+  <div class="scene-top"><div class="scene-chip" id="zoneLabel">SECTOR A · HARBOR 09</div><div class="scene-chip" id="coords">X 0 · Z 0</div></div>
+  <div class="scene-bottom"><div class="match-hud" id="matchHud"><div class="hudbox"><small>СЧЁТ</small><b id="scoreHud">0 / 8</b></div><div class="hudbox"><small>ВРЕМЯ</small><b id="timeHud">01:00</b></div><div class="hudbox"><small>ЦЕЛИ</small><b id="botHud">1</b></div></div><button class="btn small" id="leaveMatch" style="display:none">ЗАВЕРШИТЬ</button></div>
+ </div>
+ <div class="map-controls" id="mapControls"><button class="btn secondary" data-move="forward">▲</button><button class="btn secondary" data-move="left">◀</button><button class="btn secondary" data-move="back">▼</button><button class="btn secondary" data-move="right">▶</button><button class="btn" id="mobileTag">TAG</button></div>
+ <p class="scene-note" id="sceneNote">Mac: WASD — движение, мышь — обзор (нажми по сцене), Esc — отпустить курсор. На телефоне — свайп по сцене и экранные кнопки. В матче нажми левую кнопку мыши или TAG, чтобы отметить тренировочного бота.</p>
+</div>
+
+<div class="view" id="armory">
+ <div class="viewhead"><div><div class="tag">3D EQUIPMENT LAB</div><h2>Арсенал</h2><p class="muted">Вымышленные игровые модели. Наведи курсор на карточку, чтобы рассмотреть предмет.</p></div><span class="notice" id="weaponCount">0 предметов</span></div>
+ <div class="weapon-grid" id="weaponGrid"></div>
+</div>
+
+<div class="view" id="cases">
+ <div class="viewhead"><div><div class="tag">SUPPLY STATION</div><h2>Кейсы снабжения</h2><p class="muted">Награды видны заранее: выбери предмет сам. Кейсы открываются за прогресс, без оплаты.</p></div></div>
+ <div class="case-layout"><div><div class="case-tabs" id="caseTabs"></div><div class="panel" style="margin-top:12px"><div class="case-visual" id="caseVisual"><div class="case-crate"><div class="lid"></div><div class="base">OS · SUPPLY</div></div></div><h3 id="activeCaseTitle" style="margin-top:12px">Кейс новичка</h3><p class="muted" id="activeCaseDesc">Выбери одну награду из доступных.</p><div class="reward-choices" id="rewardChoices"></div><div class="case-actions"><button class="btn" id="openCaseBtn">ЗАБРАТЬ ВЫБРАННУЮ НАГРАДУ</button></div><div class="case-log" id="caseLog">Выбери предмет, чтобы получить его в коллекцию.</div></div>
+ <div><div class="panel"><div class="panel-head"><h3>Моя коллекция</h3><span class="muted" id="ownedCount">0 предметов</span></div><div class="weapon-grid" id="ownedGrid" style="grid-template-columns:1fr"></div></div><div class="notice" style="margin-top:12px">Кейсы нельзя купить за реальные деньги или монеты. Дополнительные наборы открываются после завершённых матчей.</div></div></div>
+</div>
+
+<div class="view" id="profile">
+ <div class="viewhead"><div><div class="tag">PLAYER CARD</div><h2>Профиль игрока</h2></div></div>
+ <div class="panel profile-panel"><div class="avatar">✦</div><div><div class="tag">RECRUIT CLASS</div><h2>НОВИЧОК</h2><div class="muted">Уровень <b id="profileLevel">1</b> · <span id="profileMatches">0 матчей</span></div><div class="progress"><span id="xpProgress"></span></div><small class="muted" id="xpText">0 / 100 XP до следующего уровня</small></div></div>
+ <div class="panel"><h3>Задания сезона</h3><div class="mission-list" id="missionList"></div></div>
+</div>
+
+<div class="view" id="settings">
+ <div class="viewhead"><div><div class="tag">SYSTEM</div><h2>Настройки</h2></div></div>
+ <div class="panel"><div class="setting-row"><div><b>Качество графики</b><div class="muted">Влияет на детализацию и эффекты</div></div><select id="quality"><option value="high">Высокое</option><option value="medium">Среднее</option><option value="low">Низкое</option></select></div>
+ <div class="setting-row"><div><b>Целевой FPS</b><div class="muted">Плавность на MacBook</div></div><select id="fps"><option>60</option><option>30</option></select></div>
+ <div class="setting-row"><div><b>Динамические тени</b><div class="muted">Мягкие тени от окружения</div></div><input id="shadows" type="checkbox" checked></div>
+ <div class="setting-row"><div><b>Покачивание камеры</b><div class="muted">Лёгкая анимация движения</div></div><input id="sway" type="checkbox" checked></div>
+ <div style="margin-top:14px"><button class="btn" id="saveSettings">СОХРАНИТЬ НАСТРОЙКИ</button><span class="muted" id="settingsSaved" style="margin-left:10px"></span></div></div>
+</div>
+</section>
+</main>
+<footer>OUR SHOOTER · FRONTIER UPDATE · Локальные матчи с ИИ · Прогресс хранится в этом браузере</footer>
+
+<div class="modal-backdrop" id="resultModal"><div class="modal"><div class="tag">MATCH REPORT</div><h2 id="resultTitle">Матч завершён</h2><div class="result-score" id="resultScore">0 : 0</div><p class="muted" id="resultMessage"></p><div class="notice" id="resultReward"></div><div style="display:flex;gap:9px;margin-top:16px"><button class="btn" id="againBtn">ЕЩЁ МАТЧ</button><button class="btn secondary" id="resultClose">В МЕНЮ</button></div></div></div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
 const $=id=>document.getElementById(id);
-const catalog=[
-{id:'vanguard',name:'Vanguard AR-4',type:'КАРАБИН',rarity:'common',color:0x8fa6a7,weight:38},
-{id:'falcon',name:'Falcon SMG',type:'КОМПАКТНЫЙ',rarity:'common',color:0x6da9a1,weight:30},
-{id:'mammoth',name:'Mammoth 12',type:'ТЯЖЁЛЫЙ',rarity:'rare',color:0x6097bd,weight:16},
-{id:'spectre',name:'Spectre DMR',type:'МАРКСМАН',rarity:'rare',color:0x4c79bd,weight:9},
-{id:'raven',name:'Raven Sidearm',type:'ПИСТОЛЕТ',rarity:'epic',color:0x9b69c8,weight:5},
-{id:'ember',name:'Ember Carbine',type:'ЭКЗОТИКА',rarity:'legendary',color:0xe6a447,weight:2}
+const weapons=[
+ {id:'vanguard',name:'Vanguard AR-4',className:'ASSAULT',rarity:'common',label:'Универсальная платформа',color:0x9caeaa,accent:0x5bd9c9,shape:'rifle'},
+ {id:'falcon',name:'Falcon SMG',className:'COMPACT',rarity:'common',label:'Лёгкий корпус и короткий профиль',color:0x6daaa3,accent:0x9df0dc,shape:'smg'},
+ {id:'mammoth',name:'Mammoth 12',className:'HEAVY',rarity:'rare',label:'Массивный футуристичный дизайн',color:0x557b9b,accent:0x8dd8ef,shape:'heavy'},
+ {id:'spectre',name:'Spectre DMR',className:'PRECISION',rarity:'rare',label:'Длинный корпус с оптическим модулем',color:0x6677ad,accent:0x9cafff,shape:'precision'},
+ {id:'raven',name:'Raven Sidearm',className:'SIDEARM',rarity:'epic',label:'Компактная премиальная модель',color:0x8c65ac,accent:0xe1a7ff,shape:'pistol'},
+ {id:'ember',name:'Ember Carbine',className:'EXOTIC',rarity:'legendary',label:'Экзотический корпус с янтарным свечением',color:0xb97838,accent:0xffd17a,shape:'exotic'}
 ];
-const labels={common:'ОБЫЧНОЕ',rare:'РЕДКОЕ',epic:'ЭПИЧЕСКОЕ',legendary:'ЛЕГЕНДАРНОЕ'};
-let coins=+(localStorage.os3Coins??500),level=+(localStorage.os3Level??1),items=JSON.parse(localStorage.os3Items||'[]'),caseAvailable=localStorage.os3CaseUsed!=='yes';
-function persist(){localStorage.os3Coins=coins;localStorage.os3Level=level;localStorage.os3Items=JSON.stringify(items);refresh()}
-function refresh(){$('coins').textContent=coins;$('coinsCard').textContent=coins;$('level').textContent=level;$('levelCard').textContent=String(level).padStart(2,'0');$('countCard').textContent=items.length;$('itemCount').textContent='('+items.length+')';$('openCase').disabled=!caseAvailable;$('openCase').textContent=caseAvailable?'ОТКРЫТЬ БЕСПЛАТНЫЙ КЕЙС':'КЕЙС УЖЕ ОТКРЫТ'}
-function rarityClass(r){return r}
-function makeWeapon(parent,item,scale=1){const group=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:item.color,metalness:.68,roughness:.3}),dark=new THREE.MeshStandardMaterial({color:0x17232b,metalness:.55,roughness:.42}),glow=new THREE.MeshStandardMaterial({color:item.color,emissive:item.color,emissiveIntensity:.23,metalness:.35,roughness:.25});
-const box=(w,h,d,x,y,z,m)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(w*scale,h*scale,d*scale),m);o.position.set(x*scale,y*scale,z*scale);o.castShadow=true;group.add(o);return o};
-box(.95,.16,.22,0,0,0,mat);box(.38,.21,.25,-.28,-.12,.02,dark);box(.18,.28,.2,.08,-.2,0,dark);box(.22,.1,.18,.38,.12,0,glow);box(.13,.12,.13,-.48,.02,0,dark);box(.1,.09,.1,.5,.02,0,mat);
-let barrel=box(.52,.07,.07,.65,.02,0,dark);let grip=box(.13,.34,.16,-.12,-.26,.02,mat);grip.rotation.z=-.22;
-box(.1,.08,.08,-.22,.13,0,glow);box(.08,.08,.08,.2,.13,0,dark);
-if(item.id==='falcon'||item.id==='raven'){box(.25,.07,.13,-.02,-.16,.02,glow);barrel.scale.x=.65}
-if(item.id==='mammoth'){box(.32,.09,.12,.32,.16,0,glow);box(.12,.12,.12,.65,.02,0,mat)}
-if(item.id==='spectre'){box(.52,.1,.1,.02,.23,0,dark);box(.26,.12,.12,.1,.34,0,glow)}
-if(item.id==='ember'){box(.5,.12,.12,.02,.2,0,glow);box(.14,.28,.17,-.18,-.22,0,dark)}
-group.rotation.z=-.12;parent.add(group);return group}
-function preview(canvas,item){let renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth||220,canvas.clientHeight||130,false);let scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,(canvas.clientWidth||220)/(canvas.clientHeight||130),.1,50);camera.position.set(1.2,1.0,2.7);camera.lookAt(0,0,0);scene.add(new THREE.HemisphereLight(0xc9f5ff,0x26303b,2));let light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(2,3,4);scene.add(light);let gun=makeWeapon(scene,item,.9);let alive=true;function draw(){if(!alive)return;gun.rotation.y+=.009;renderer.render(scene,camera);requestAnimationFrame(draw)}draw();return()=>{alive=false;renderer.dispose()}}
-function card(item){let el=document.createElement('div');el.className='weapon-card';let c=document.createElement('canvas');el.append(c);let h=document.createElement('h3');h.textContent=item.name;let p=document.createElement('div');p.className='rarity '+rarityClass(item.rarity);p.textContent=labels[item.rarity];let t=document.createElement('small');t.className='muted';t.textContent=item.type;el.append(h,p,t);requestAnimationFrame(()=>preview(c,item));return el}
-catalog.forEach(it=>$('armoryGrid').append(card(it)));
-function drawInventory(){let grid=$('inventoryGrid');grid.innerHTML='';if(!items.length){grid.innerHTML='<div class="notice">Коллекция пока пуста. Открой бесплатный кейс новичка!</div>';return}items.forEach(id=>{let it=catalog.find(x=>x.id===id);if(it)grid.append(card(it))})}
-drawInventory();refresh();
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));$(id).classList.add('active');if(id==='map')setTimeout(resizeWorld,80)}
-$('goMap').onclick=()=>show('map');$('goInventory').onclick=()=>show('inventory');
-let opening=false;
-function choose(){let total=catalog.reduce((s,x)=>s+x.weight,0),n=Math.random()*total;for(const x of catalog){n-=x.weight;if(n<=0)return x}return catalog[0]}
-$('openCase').onclick=()=>{if(!caseAvailable||opening)return;opening=true;caseAvailable=false;localStorage.os3CaseUsed='yes';$('openCase').disabled=true;$('caseResult').textContent='Кейс открывается… удачи!';$('caseArt').classList.add('opening');let win=choose(),track=$('reelTrack');track.innerHTML='';$('reel').style.display='block';let sequence=Array.from({length:34},(_,i)=>catalog[(i*3+Math.floor(Math.random()*catalog.length))%catalog.length]);sequence[29]=win;sequence.forEach(it=>{let d=document.createElement('div');d.className='reel-item';d.innerHTML='<b>'+it.name+'</b><span class="rarity '+it.rarity+'">'+labels[it.rarity]+'</span>';track.append(d)});track.style.transition='none';track.style.transform='translateX(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)';let itemW=135;let target=29*itemW-( $('reel').clientWidth/2-itemW/2);track.style.transform='translateX(-'+target+'px)'}));setTimeout(()=>{items.push(win.id);persist();drawInventory();$('caseArt').classList.remove('opening');$('caseResult').innerHTML='ВЫПАЛО: <b>'+win.name+'</b> · <span class="rarity '+win.rarity+'">'+labels[win.rarity]+'</span><br>Предмет добавлен в твою коллекцию!';opening=false},4550)};
-['quality','fps','shadows'].forEach(id=>{let v=localStorage['os3'+id];if(v!==null){if($(id).type==='checkbox')$(id).checked=v==='true';else $(id).value=v}});$('saveSettings').onclick=()=>{['quality','fps','shadows'].forEach(id=>localStorage['os3'+id]=$(id).type==='checkbox'?$(id).checked:$(id).value);$('saved').textContent='Сохранено ✓'};
-/* 3D world */
-const canvas=$('world'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4ca);scene.fog=new THREE.Fog(0x9bc4ca,28,95);
-const camera=new THREE.PerspectiveCamera(72,1,.1,180);camera.position.set(0,2,9);
-scene.add(new THREE.HemisphereLight(0xd8f6ff,0x45535b,1.8));let sun=new THREE.DirectionalLight(0xffe6c1,2.4);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-function mesh(geo,material,x,y,z,shadow=true){let o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
-let ground=mesh(new THREE.PlaneGeometry(150,150),mat(0x536d66),0,-.12,0,false);ground.rotation.x=-Math.PI/2;
-let road=mesh(new THREE.PlaneGeometry(12,110),mat(0x35434a),0,-.08,-7,false);road.rotation.x=-Math.PI/2;
-for(let i=-45;i<45;i+=9){let stripe=mesh(new THREE.BoxGeometry(.18,.025,3),mat(0xc6b98a),0,.01,i,false)}
-const wallmat=[mat(0x53656a),mat(0x8b806d),mat(0x3e5960),mat(0x6e7770)];
-function building(x,z,w,h,d,idx){let b=mesh(new THREE.BoxGeometry(w,h,d),wallmat[idx%4],x,h/2,z);let roof=mesh(new THREE.BoxGeometry(w+.3,.25,d+.3),mat(0x283941),x,h+.1,z);for(let y=1.4;y<h-0.5;y+=1.8){for(let xx=-w/2+1;xx<w/2-.4;xx+=2){let win=mesh(new THREE.BoxGeometry(.85,.65,.06),mat(0x183a47,.3),x+xx,y,z-d/2-.04,false)}}}
-building(-12,-13,10,7,9,0);building(13,-18,11,10,10,1);building(-16,9,8,6,12,2);building(16,12,10,8,9,3);building(0,-32,17,6,7,0);
-for(let i=0;i<18;i++){let x=(Math.random()-.5)*68,z=(Math.random()-.5)*78;if(Math.abs(x)<8&&Math.abs(z)<18)continue;let trunk=mesh(new THREE.CylinderGeometry(.16,.25,2.2,6),mat(0x5c4c3b),x,1.1,z);let crown=mesh(new THREE.ConeGeometry(1.25,3.8,7),mat(i%2?0x345f55:0x426b58),x,4,z);crown.castShadow=true}
-for(let i=0;i<12;i++){let crate=mesh(new THREE.BoxGeometry(1.5,1.5,1.5),mat(i%2?0x876b42:0x53656a),Math.sin(i*8)*19,.75,Math.cos(i*4)*25)}
-let weaponInScene=new THREE.Group();scene.add(weaponInScene);makeWeapon(weaponInScene,catalog[0],.72);weaponInScene.position.set(.55,-.48,-1.15);weaponInScene.rotation.y=Math.PI;
-let yaw=0,pitch=0,keys={},locked=false,moveTouch={};function resizeWorld(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resizeWorld);resizeWorld();
-canvas.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&canvas.requestPointerLock)canvas.requestPointerLock()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===canvas);
-document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.002))}});
-document.addEventListener('keydown',e=>keys[e.code]=true);document.addEventListener('keyup',e=>keys[e.code]=false);
-let touchStart=null;canvas.addEventListener('touchstart',e=>{if(e.touches.length){touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}}},{passive:true});canvas.addEventListener('touchmove',e=>{if(touchStart&&e.touches.length){let t=e.touches[0];yaw-=(t.clientX-touchStart.x)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-(t.clientY-touchStart.y)*.003));touchStart={x:t.clientX,y:t.clientY}}},{passive:true});canvas.addEventListener('touchend',()=>touchStart=null);
-document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('touchstart',e=>{e.preventDefault();moveTouch[k]=true},{passive:false});['touchend','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>moveTouch[k]=false))});if(matchMedia('(pointer:coarse)').matches)$('touchControls').style.display='flex';
-let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),speed=8*dt;let forward=(keys.KeyW||keys.ArrowUp||moveTouch.forward?1:0)-(keys.KeyS||keys.ArrowDown||moveTouch.back?1:0),side=(keys.KeyD||keys.ArrowRight||moveTouch.right?1:0)-(keys.KeyA||keys.ArrowLeft||moveTouch.left?1:0);let dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));camera.position.addScaledVector(dir,-forward*speed);camera.position.x+=Math.cos(yaw)*side*speed;camera.position.z+=Math.sin(yaw)*side*speed;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-48,48);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);weaponInScene.position.x=.55+side*.025;weaponInScene.position.y=-.48+Math.sin(performance.now()*.006)*.008*(forward!==0?1:0);$('coords').textContent='X '+camera.position.x.toFixed(0)+' · Z '+camera.position.z.toFixed(0);renderer.render(scene,camera)}animate();
-</script></body></html>
+const rarityNames={common:'ОБЫЧНОЕ',rare:'РЕДКОЕ',epic:'ЭПИЧЕСКОЕ',legendary:'ЛЕГЕНДАРНОЕ'};
+const load=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}catch{return fallback}};
+let coins=Number(localStorage.os4Coins??localStorage.os3Coins??500);
+let level=Number(localStorage.os4Level??localStorage.os3Level??1);
+let xp=Number(localStorage.os4Xp??0);
+let matches=Number(localStorage.os4Matches??0);
+let owned=load('os4Owned',load('os3Items',[]));
+if(!Array.isArray(owned))owned=[];
+owned=owned.filter(id=>weapons.some(w=>w.id===id));
+let opened=load('os4Opened',{});
+if(localStorage.os3CaseUsed==='yes'&&!opened.starter)opened.starter=true;
+let activeCase='starter',chosenReward=null,caseBusy=false,selectedMode='duel',selectedMap='harbor',queueTimer=null,queueStart=0,matchTimer=null,matchActive=false,matchTime=60,score=0,modeTarget=8,queueSeconds=0;
+const caseData=[
+ {id:'starter',title:'КЕЙС НОВИЧКА',short:'Стартовый набор',desc:'Первый набор снабжения. Выбери один из трёх гарантированных предметов.',unlock:0,rewards:['vanguard','falcon','raven']},
+ {id:'harbor',title:'HARBOR SUPPLY',short:'Портовый кейс',desc:'Открывается после первого завершённого матча. Выбери видимую награду.',unlock:1,rewards:['mammoth','spectre','ember']},
+ {id:'frost',title:'FROST CACHE',short:'Северный тайник',desc:'Открывается после второго завершённого матча. Выбери один из трёх предметов.',unlock:2,rewards:['falcon','spectre','raven']}
+];
+let settings={quality:localStorage.os4Quality||'high',fps:localStorage.os4Fps||'60',shadows:localStorage.os4Shadows!=='false',sway:localStorage.os4Sway!=='false'};
+function saveProgress(){localStorage.os4Coins=coins;localStorage.os4Level=level;localStorage.os4Xp=xp;localStorage.os4Matches=matches;localStorage.os4Owned=JSON.stringify(owned);localStorage.os4Opened=JSON.stringify(opened);refreshProfile()}
+function refreshProfile(){
+ $('coinsTop').textContent=coins;$('coinsHome').textContent=coins;$('levelTop').textContent=level;$('levelHome').textContent=String(level).padStart(2,'0');$('matchesHome').textContent=matches;
+ $('profileLevel').textContent=level;$('profileMatches').textContent=matches+' матчей';$('xpProgress').style.width=xp+'%';$('xpText').textContent=xp+' / 100 XP до следующего уровня';
+ $('weaponCount').textContent=weapons.length+' моделей';$('ownedCount').textContent=owned.length+' предметов';
+}
+function getWeapon(id){return weapons.find(w=>w.id===id)||weapons[0]}
+function material(color,metalness=.6,roughness=.32,emissive=0,emissiveIntensity=.0){return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity})}
+function buildWeapon(item){
+ const g=new THREE.Group(),body=material(item.color,.8,.25),dark=material(0x121e25,.72,.3),accent=material(item.accent,.48,.22,item.accent,.2),glass=new THREE.MeshPhysicalMaterial({color:0x8be4e9,metalness:.2,roughness:.08,transparent:true,opacity:.72});
+ function box(w,h,d,x,y,z,m,bevel=false){let geo;if(bevel){const s=new THREE.Shape();s.moveTo(-w/2,-h/2+.035);s.lineTo(-w/2+.035,-h/2);s.lineTo(w/2-.035,-h/2);s.lineTo(w/2,-h/2+.035);s.lineTo(w/2,h/2-.035);s.lineTo(w/2-.035,h/2);s.lineTo(-w/2+.035,h/2);s.lineTo(-w/2,h/2-.035);s.closePath();geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});geo.translate(0,0,-d/2)}else geo=new THREE.BoxGeometry(w,h,d);let m3=new THREE.Mesh(geo,m);m3.position.set(x,y,z);m3.castShadow=true;g.add(m3);return m3}
+ function cyl(r1,r2,len,x,y,z,m){let o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,16),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
+ function sphere(r,x,y,z,m){let o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
+ const pistol=item.shape==='pistol',smg=item.shape==='smg',heavy=item.shape==='heavy',precision=item.shape==='precision',exotic=item.shape==='exotic';
+ const bodyLen=pistol?1.05:heavy?1.55:precision?1.8:1.58;
+ box(bodyLen,.28,.34,0,0,0,body,true);
+ box(bodyLen*.72,.055,.365,0,.17,0,dark);
+ box(bodyLen*.44,.035,.375,0,.205,0,accent);
+ // angular rear stock and receiver modules
+ if(!pistol) {box(heavy?.48:.6,.22,.29,-bodyLen*.54,-.035,0,dark,true);box(.18,.31,.23,-bodyLen*.75,-.10,0,body,true)}
+ box(.32,.33,.31,-.18,-.22,.02,dark,true);box(.11,.2,.34,-.16,-.25,.02,accent);
+ // grip is intentionally stylized and cosmetic
+ let grip=box(.22,pistol?.42:.43,.24,-.05,-.38,.02,body,true);grip.rotation.z=-.16;
+ if(!pistol){
+  box(heavy?.38:.22,.43,.24,.14,-.38,.02,dark,true);
+  box(.08,.26,.25,.14,-.47,.02,accent);
+ } else {box(.15,.16,.28,.28,-.12,.02,accent)}
+ // barrel cluster, vent rings, and muzzle
+ const barrelLen=pistol?.36:precision?.9:heavy?.63:smg?.4:.62;
+ cyl(.075,.075,barrelLen,bodyLen*.52+barrelLen*.48,.035,0,dark);
+ cyl(.11,.1,.13,bodyLen*.52+barrelLen,.035,0,accent);
+ cyl(.12,.12,.065,bodyLen*.52+barrelLen+.08,.035,0,dark);
+ for(let i=0;i<3;i++)box(.055,.105,.36,-.25+i*.18,.015,.0,accent);
+ // top rail / sight assembly
+ box(.6,.055,.25,.04,.22,0,dark);
+ if(precision||exotic||item.id==='vanguard'){
+  box(.33,.21,.23,.14,.37,0,dark,true);box(.24,.09,.19,.14,.5,0,glass);box(.42,.045,.29,.14,.28,0,accent);
+ }else{
+  box(.18,.15,.22,.18,.32,0,dark,true);sphere(.045,.18,.4,0,accent);
+ }
+ // decorative side plates and screws
+ box(.48,.12,.025,-.03,.025,.19,accent);box(.34,.1,.025,.38,-.045,.19,dark);
+ for(let x of [-.5,-.25,.2,.45])sphere(.025,x,.08,.19,glass);
+ if(heavy){box(.42,.16,.12,.1,.01,-.21,accent);cyl(.13,.13,.28,-.05,-.23,-.19,dark)}
+ if(exotic){box(.72,.035,.4,.06,.12,0,accent);for(let i=0;i<5;i++)sphere(.045,-.28+i*.14,.25,.18,accent)}
+ if(smg){box(.26,.26,.18,.3,-.24,0,accent);cyl(.05,.05,.22,.5,.1,0,dark)}
+ g.rotation.z=-.04;return g;
+}
+function makePreview(canvas,item,scale=.95){
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));const w=canvas.clientWidth||220,h=canvas.clientHeight||140;renderer.setSize(w,h,false);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(33,w/h,.1,30);camera.position.set(0,.82,3.55);camera.lookAt(0,0,0);scene.add(new THREE.HemisphereLight(0xe4f8ff,0x26323b,2.1));let key=new THREE.DirectionalLight(0xffffff,2.7);key.position.set(2,3,4);scene.add(key);let rim=new THREE.PointLight(item.accent,2,8);rim.position.set(-2,1,-1);scene.add(rim);
+ const model=buildWeapon(item);model.scale.setScalar(scale);scene.add(model);let alive=true;
+ function frame(){if(!alive)return;model.rotation.y+=.006;model.rotation.x=Math.sin(performance.now()*.0006)*.035;renderer.render(scene,camera);requestAnimationFrame(frame)}frame();
+ canvas._dispose=()=>{alive=false;renderer.dispose()};return model;
+}
+function card(item,small=false){
+ const el=document.createElement('div');el.className='weapon-card';const cv=document.createElement('canvas');el.append(cv);
+ const title=document.createElement('h3');title.textContent=item.name;const rar=document.createElement('div');rar.className='rarity '+item.rarity;rar.textContent=rarityNames[item.rarity];const desc=document.createElement('div');desc.className='desc';desc.textContent=item.label;
+ el.append(title,rar,desc);if(owned.includes(item.id)){const own=document.createElement('div');own.className='my-tag';own.textContent='✓ В КОЛЛЕКЦИИ';el.append(own)}
+ requestAnimationFrame(()=>makePreview(cv,item,small?.78:1));return el;
+}
+function showView(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ if(id==='world')setTimeout(resizeWorld,100);if(id==='cases')renderCases();if(id==='profile')renderMissions();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$('heroWorld').onclick=$('openMapHome').onclick=()=>showView('world');
+$('openCasesHome').onclick=()=>showView('cases');
+$('heroMatch').onclick=()=>showView('matchmaking');
+$('worldMatchBtn').onclick=()=>showView('matchmaking');
+
+weapons.forEach(w=>$('weaponGrid').append(card(w)));
+function renderOwned(){const root=$('ownedGrid');root.innerHTML='';if(!owned.length){root.innerHTML='<div class="notice">Коллекция пока пуста. Открой кейс и выбери первый предмет.</div>';return}owned.forEach(id=>root.append(card(getWeapon(id),true)))}
+function canOpen(c){return matches>=c.unlock&&!opened[c.id]}
+function renderCases(){
+ const tabs=$('caseTabs');tabs.innerHTML='';
+ caseData.forEach(c=>{const b=document.createElement('button');b.className='case-tab'+(activeCase===c.id?' active':'');b.disabled=matches<c.unlock&&!opened[c.id];b.innerHTML='<b>'+c.title+'</b><br><small class="muted">'+(opened[c.id]?'ОТКРЫТ':matches<c.unlock?'ЗАВЕРШИ '+c.unlock+' МАТЧ(А)':'ДОСТУПЕН')+'</small>';b.onclick=()=>{activeCase=c.id;chosenReward=null;renderCases()};tabs.append(b)});
+ const c=caseData.find(x=>x.id===activeCase)||caseData[0];$('activeCaseTitle').textContent=c.title;$('activeCaseDesc').textContent=c.desc;
+ $('caseVisual').classList.remove('opening');$('caseVisual').querySelector('.base').textContent=c.id==='starter'?'OS · START':c.id==='harbor'?'HARBOR':'FROST';
+ const choices=$('rewardChoices');choices.innerHTML='';chosenReward=null;
+ c.rewards.forEach(id=>{const w=getWeapon(id),b=document.createElement('button');b.className='reward-choice';b.innerHTML='<canvas></canvas><b>'+w.name+'</b><small class="'+w.rarity+'">'+rarityNames[w.rarity]+'</small>';b.onclick=()=>{chosenReward=id;choices.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('openCaseBtn').disabled=!canOpen(c)||caseBusy};choices.append(b);requestAnimationFrame(()=>makePreview(b.querySelector('canvas'),w,.62))});
+ $('openCaseBtn').disabled=!canOpen(c);$('openCaseBtn').textContent=opened[c.id]?'КЕЙС УЖЕ ОТКРЫТ':matches<c.unlock?'НУЖНО ЗАВЕРШИТЬ МАТЧИ':'ЗАБРАТЬ ВЫБРАННУЮ НАГРАДУ';
+ if(opened[c.id])$('caseLog').textContent='Этот кейс уже открыт. Предмет добавлен в коллекцию.';
+ else if(matches<c.unlock)$('caseLog').textContent='Нужно завершить ещё '+(c.unlock-matches)+' матч(а), чтобы открыть кейс.';
+ else $('caseLog').textContent='Выбери одну из видимых наград. Выбор гарантирован — случайного дропа нет.';
+ renderOwned();
+}
+$('openCaseBtn').onclick=()=>{
+ const c=caseData.find(x=>x.id===activeCase);if(!c||!chosenReward||!canOpen(c)||caseBusy)return;
+ caseBusy=true;$('openCaseBtn').disabled=true;$('caseVisual').classList.add('opening');$('caseLog').textContent='Открываем контейнер снабжения…';
+ setTimeout(()=>{opened[c.id]=true;if(!owned.includes(chosenReward))owned.push(chosenReward);const w=getWeapon(chosenReward);saveProgress();$('caseVisual').classList.remove('opening');$('caseLog').innerHTML='ПОЛУЧЕНО: <b>'+w.name+'</b> · <span class="rarity '+w.rarity+'">'+rarityNames[w.rarity]+'</span><br>Предмет гарантированно добавлен в коллекцию.';caseBusy=false;renderCases()},1250);
+};
+
+let activeMap='harbor';const mapInfo={harbor:{title:'HARBOR 09',zone:'SECTOR A · HARBOR 09',sky:0x9bbdc0,fog:0x9bbdc0,ground:0x52645e,road:0x333e43,build:0x59666a,accent:0xd9a94f},neon:{title:'NEON DISTRICT',zone:'SECTOR N · NEON DISTRICT',sky:0x222f56,fog:0x26345a,ground:0x263341,road:0x111b2b,build:0x35405c,accent:0x45d9e8},frost:{title:'FROSTLINE',zone:'SECTOR F · FROSTLINE',sky:0xb0cbd8,fog:0xa5c3d1,ground:0x8ba7ac,road:0x526c78,build:0x657d8a,accent:0xa7e8ee}};
+let scene, camera, renderer, worldRoot, heldWeapon, yaw=0,pitch=0,locked=false,keys={},touchMove={},worldReady=false,worldClock=new THREE.Clock(),bots=[],botHitMeshes=[],raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0),worldAnim=0;
+function addMesh(root,geo,mat,x,y,z,cast=true){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;root.add(o);return o}
+function buildMap(id){
+ activeMap=id;const info=mapInfo[id];$('mapTitle').textContent=info.title;$('zoneLabel').textContent=info.zone;
+ if(!worldReady)return;
+ while(worldRoot.children.length) {const obj=worldRoot.children.pop();if(obj.geometry)obj.geometry.dispose()}
+ scene.background=new THREE.Color(info.sky);scene.fog.color.setHex(info.fog);
+ const concrete=material(info.ground,.15,.94),asphalt=material(info.road,.15,.95),buildingMat=material(info.build,.35,.72),trim=material(0x202c34,.65,.38),windowMat=new THREE.MeshStandardMaterial({color:info.accent,emissive:info.accent,emissiveIntensity:.42,roughness:.22}),containerMats=[material(0x395b65,.5,.7),material(0x8d6040,.5,.7),material(0x536d8c,.5,.7),material(0x567b68,.5,.7)];
+ addMesh(worldRoot,new THREE.PlaneGeometry(180,180),concrete,0,-.16,0,false).rotation.x=-Math.PI/2;
+ addMesh(worldRoot,new THREE.PlaneGeometry(12,150),asphalt,0,-.08,-7,false).rotation.x=-Math.PI/2;
+ addMesh(worldRoot,new THREE.PlaneGeometry(72,10),asphalt,0,-.075,3,false).rotation.x=-Math.PI/2;
+ // Road markings and service lanes
+ for(let z=-68;z<65;z+=10)addMesh(worldRoot,new THREE.BoxGeometry(.13,.025,4),material(0xd0b978,.1,.8),0,.005,z,false);
+ for(let x=-32;x<=32;x+=4)addMesh(worldRoot,new THREE.BoxGeometry(.18,.02,1.9),material(0xc3b27e,.1,.8),x,.01,2,false);
+ function building(x,z,w,h,d,idx){
+  const bmat=idx%2?buildingMat:material(info.build-0x090606,.3,.76);
+  addMesh(worldRoot,new THREE.BoxGeometry(w,h,d),bmat,x,h/2,z);
+  addMesh(worldRoot,new THREE.BoxGeometry(w+.4,.28,d+.4),trim,x,h+.13,z);
+  addMesh(worldRoot,new THREE.BoxGeometry(w*.55,.18,d+.5),material(0x27343b,.6,.42),x,h+.33,z);
+  for(let y=1.5;y<h-0.8;y+=1.75)for(let xx=-w/2+1;xx<w/2-.5;xx+=2.1){
+   addMesh(worldRoot,new THREE.BoxGeometry(.86,.62,.055),windowMat,x+xx,y,z-d/2-.04,false);
+   addMesh(worldRoot,new THREE.BoxGeometry(.92,.08,.1),trim,x+xx,y-.38,z-d/2-.06,false);
+  }
+  for(let i=-w/2+1;i<w/2;i+=2.5)addMesh(worldRoot,new THREE.BoxGeometry(.1,.8,.1),trim,x+i,h+.45,z,false);
+ }
+ building(-15,-18,12,8,11,0);building(15,-24,13,11,12,1);building(-19,13,9,7,13,2);building(19,15,12,9,12,3);building(0,-49,21,8,10,1);building(-34,-4,9,5,14,0);building(34,-9,10,7,12,2);
+ // Container stacks, ribbed surfaces and corner locks
+ for(let i=0;i<8;i++){
+  const x=(i%2?1:-1)*(10+(i%3)*3),z=-37+Math.floor(i/2)*10;
+  const c=addMesh(worldRoot,new THREE.BoxGeometry(5,2.5,2.6),containerMats[i%4],x,1.25,z);
+  addMesh(worldRoot,new THREE.BoxGeometry(5.08,.12,2.68),trim,x,2.48,z);
+  for(let r=-2.2;r<=2.2;r+=.42)addMesh(worldRoot,new THREE.BoxGeometry(.06,2.34,.04),material(0xb8c3c0,.55,.5),x+r,1.25,z-1.33,false);
+  for(let xx of [-2.35,2.35])for(let yy of [.18,2.32])addMesh(worldRoot,new THREE.BoxGeometry(.16,.16,.1),windowMat,x+xx,yy,z-1.38,false);
+ }
+ // Crates, cable reels, barriers and small scene props
+ for(let i=0;i<24;i++){
+  const x=Math.sin(i*12.7)*29,z=Math.cos(i*8.1)*34;if(Math.abs(x)<6&&Math.abs(z)<12)continue;
+  if(i%3===0){addMesh(worldRoot,new THREE.CylinderGeometry(.55,.55,.95,16),material(0x53636b,.45,.6),x,.48,z).rotation.x=Math.PI/2}
+  else {addMesh(worldRoot,new THREE.BoxGeometry(1.5+(i%2),1.25,1.35),i%2?trim:containerMats[i%4],x,.62,z);addMesh(worldRoot,new THREE.BoxGeometry(1.58,.08,1.42),material(0x9b835a,.4,.7),x,1.27,z)}
+ }
+ // floodlight poles
+ for(const x of [-29,29])for(const z of [-35,0,32]){
+  addMesh(worldRoot,new THREE.CylinderGeometry(.12,.18,9,10),trim,x,4.5,z);
+  addMesh(worldRoot,new THREE.BoxGeometry(1.7,.3,.55),windowMat,x,9,z);
+ }
+ // Crane structure as an industrial landmark
+ const craneX=25,craneZ=-42;
+ addMesh(worldRoot,new THREE.BoxGeometry(.55,14,.55),material(0x8a7047,.65,.46),craneX,7,craneZ);
+ addMesh(worldRoot,new THREE.BoxGeometry(16,.5,.5),material(0x8a7047,.65,.46),craneX-5,14,craneZ);
+ addMesh(worldRoot,new THREE.CylinderGeometry(.09,.09,7,8),trim,craneX-9,10.5,craneZ);
+ addMesh(worldRoot,new THREE.BoxGeometry(2.4,1.2,1.2),containerMats[1],craneX-9,6.8,craneZ);
+ // Frost station ice mounds or neon-lit vertical signage as map-specific details
+ if(id==='frost'){
+  for(let i=0;i<18;i++){let x=Math.sin(i*5)*40,z=Math.cos(i*3)*45;addMesh(worldRoot,new THREE.ConeGeometry(1.2+Math.random(),2.4+Math.random()*2,6),material(0xc5e0e5,.2,.3),x,1,z,false)}
+  for(let i=0;i<5;i++)addMesh(worldRoot,new THREE.BoxGeometry(2,.1,.1),windowMat,-12+i*6,7,-15,false);
+ }else if(id==='neon'){
+  for(let i=0;i<8;i++){let x=-22+i*6;addMesh(worldRoot,new THREE.BoxGeometry(.16,6,.16),windowMat,x,3,-12-(i%2)*18,false);addMesh(worldRoot,new THREE.BoxGeometry(1.3,.16,.16),windowMat,x,6,-12-(i%2)*18,false)}
+ }
+ // Perimeter walls prevent walking into the empty world
+ for(const x of [-54,54])addMesh(worldRoot,new THREE.BoxGeometry(1.2,5,112),trim,x,2.5,0);
+ for(const z of [-56,56])addMesh(worldRoot,new THREE.BoxGeometry(108,5,1.2),trim,0,2.5,z);
+}
+function makeBot(x,z,index){
+ const root=new THREE.Group(),shell=material(index%2?0xa35e50:0x9c7951,.68,.34),dark=material(0x1b2b34,.8,.28),visor=new THREE.MeshStandardMaterial({color:0xff9274,emissive:0xff482e,emissiveIntensity:1.15,metalness:.3,roughness:.2}),glow=material(0x56d6c9,.5,.25,0x249b9a,.55);
+ function part(geo,mat,x,y,z){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.userData.botIndex=index;root.add(o);botHitMeshes.push(o);return o}
+ part(new THREE.SphereGeometry(.55,16,12),shell,0,1.25,0);
+ part(new THREE.BoxGeometry(.62,.68,.42),dark,0,.95,0);
+ part(new THREE.SphereGeometry(.32,16,12),shell,0,1.95,0);
+ part(new THREE.BoxGeometry(.43,.11,.08),visor,0,1.98,-.28);
+ part(new THREE.BoxGeometry(.18,.45,.2),shell,-.55,1.1,0);
+ part(new THREE.BoxGeometry(.18,.45,.2),shell,.55,1.1,0);
+ part(new THREE.CylinderGeometry(.12,.15,.48,10),dark,-.3,.33,0);
+ part(new THREE.CylinderGeometry(.12,.15,.48,10),dark,.3,.33,0);
+ part(new THREE.TorusGeometry(.78,.045,8,32),glow,0,.48,0).rotation.x=Math.PI/2;
+ root.position.set(x,0,z);scene.add(root);
+ const bot={root,index,active:true,baseX:x,baseZ:z,phase:Math.random()*6};root.userData.bot=bot;return bot;
+}
+function setupBots(){
+ bots.forEach(b=>scene.remove(b.root));bots=[];botHitMeshes=[];
+ const count=selectedMode==='duel'?1:selectedMode==='trio'?3:5;
+ const spots=[[-1,-10],[7,-14],[-9,-17],[13,-25],[-15,-28]];
+ for(let i=0;i<count;i++)bots.push(makeBot(spots[i][0],spots[i][1],i));
+ $('botHud').textContent=count;
+}
+function createWorld(){
+ if(worldReady)return;
+ renderer=new THREE.WebGLRenderer({canvas:$('worldCanvas'),antialias:true,alpha:false});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=settings.shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(0x9bbdc0,42,105);camera=new THREE.PerspectiveCamera(72,1,.1,220);camera.position.set(0,1.75,18);camera.rotation.order='YXZ';scene.add(camera);
+ scene.add(new THREE.HemisphereLight(0xe2f7ff,0x3d4b52,1.9));
+ const sun=new THREE.DirectionalLight(0xffe6c6,2.2);sun.position.set(-22,34,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+ worldRoot=new THREE.Group();scene.add(worldRoot);worldReady=true;buildMap(activeMap);
+ heldWeapon=buildWeapon(getWeapon(owned[0]||'vanguard'));heldWeapon.scale.setScalar(.42);heldWeapon.position.set(.56,-.49,-1.13);heldWeapon.rotation.y=Math.PI;camera.add(heldWeapon);
+ setupBots();resizeWorld();
+}
+function resizeWorld(){if(!renderer||!camera)return;const c=$('worldCanvas'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.quality==='low'?1:settings.quality==='medium'?1.3:1.65));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.shadowMap.enabled=settings.shadows}
+window.addEventListener('resize',()=>resizeWorld());
+function aimTag(){
+ if(!matchActive)return;
+ raycaster.setFromCamera(center,camera);const hits=raycaster.intersectObjects(botHitMeshes,false);
+ for(const hit of hits){const b=bots.find(x=>x.index===hit.object.userData.botIndex);if(b&&b.active){b.active=false;b.root.visible=false;score++;$('scoreHud').textContent=score+' / '+modeTarget;$('botHud').textContent=bots.filter(x=>x.active).length;
+  if(score>=modeTarget){finishMatch(true);return}
+  setTimeout(()=>{if(matchActive){b.active=true;b.root.visible=true;b.root.position.set(b.baseX,0,b.baseZ);$('botHud').textContent=bots.filter(x=>x.active).length}},2200);
+  return;
+ }}
+}
+function moveUpdate(dt){
+ const speed=(keys.ShiftLeft?8.7:6.3)*dt;
+ const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;
+ camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
+ camera.position.x=THREE.MathUtils.clamp(camera.position.x,-49,49);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-50,50);
+ camera.rotation.set(pitch,yaw,0,'YXZ');
+ if(settings.sway&&heldWeapon){const moving=!!(f||s);heldWeapon.position.y=-.49+(moving?Math.sin(performance.now()*.009)*.016:0);heldWeapon.position.x=.56+(moving?Math.cos(performance.now()*.006)*.012:0)}
+ $('coords').textContent='X '+camera.position.x.toFixed(0)+' · Z '+camera.position.z.toFixed(0);
+}
+function animateWorld(){
+ requestAnimationFrame(animateWorld);if(!worldReady)return;const dt=Math.min(worldClock.getDelta(),.04);moveUpdate(dt);worldAnim+=dt;
+ bots.forEach(b=>{if(b.active){b.root.position.x=b.baseX+Math.sin(worldAnim*.55+b.phase)*.42;b.root.position.y=Math.sin(worldAnim*2+b.phase)*.045;b.root.rotation.y=Math.sin(worldAnim*.4+b.phase)*.13}});
+ renderer.render(scene,camera);
+}
+createWorld();animateWorld();
+$('worldCanvas').addEventListener('click',()=>{if(matchActive&&matchMedia('(pointer:fine)').matches&&$('worldCanvas').requestPointerLock)$('worldCanvas').requestPointerLock()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===$('worldCanvas'));
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0019,-1.22,1.22)}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+$('worldCanvas').addEventListener('mousedown',e=>{if(matchActive&&e.button===0&&locked)aimTag()});
+$('mobileTag').onclick=aimTag;
+let touchPoint=null;
+$('worldCanvas').addEventListener('touchstart',e=>{if(e.touches.length)touchPoint={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+$('worldCanvas').addEventListener('touchmove',e=>{if(!touchPoint||!e.touches.length)return;const t=e.touches[0];yaw-=(t.clientX-touchPoint.x)*.004;pitch=THREE.MathUtils.clamp(pitch-(t.clientY-touchPoint.y)*.003,-1.15,1.15);touchPoint={x:t.clientX,y:t.clientY}},{passive:true});
+$('worldCanvas').addEventListener('touchend',()=>touchPoint=null);
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const down=e=>{e.preventDefault();touchMove[k]=true};const up=()=>touchMove[k]=false;b.addEventListener('touchstart',down,{passive:false});['touchend','touchcancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))});
+if(matchMedia('(pointer:coarse)').matches)$('mapControls').style.display='flex';
+const originalMoveUpdate=moveUpdate;
+moveUpdate=function(dt){const sp=6.3*dt,f=(keys.KeyW||keys.ArrowUp||touchMove.forward?1:0)-(keys.KeyS||keys.ArrowDown||touchMove.back?1:0),s=(keys.KeyD||keys.ArrowRight||touchMove.right?1:0)-(keys.KeyA||keys.ArrowLeft||touchMove.left?1:0);camera.position.x+=Math.sin(yaw)*f*sp+Math.cos(yaw)*s*sp;camera.position.z-=Math.cos(yaw)*f*sp-Math.sin(yaw)*s*sp;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-49,49);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-50,50);camera.rotation.set(pitch,yaw,0,'YXZ');if(settings.sway&&heldWeapon){heldWeapon.position.y=-.49+(f||s?Math.sin(performance.now()*.009)*.016:0);heldWeapon.position.x=.56+(f||s?Math.cos(performance.now()*.006)*.012:0)}$('coords').textContent='X '+camera.position.x.toFixed(0)+' · Z '+camera.position.z.toFixed(0)};
+function applyModeMap(){buildMap(selectedMap);setupBots();camera.position.set(0,1.75,18);yaw=0;pitch=0}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b))});
+document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{selectedMap=b.dataset.map;document.querySelectorAll('[data-map]').forEach(x=>x.classList.toggle('selected',x===b));buildMap(selectedMap)});
+function queueCancel(){clearInterval(queueTimer);queueTimer=null;$('queueBox').style.display='none';$('findMatch').style.display='inline-flex';$('cancelQueue').style.display='none'}
+function beginQueue(){
+ if(queueTimer)return;
+ $('queueBox').style.display='block';$('findMatch').style.display='none';$('cancelQueue').style.display='inline-flex';$('queueProgress').style.width='0%';$('queueStatus').textContent='Подбираем состав тренировочной комнаты…';$('queueTitle').textContent='Поиск участников';queueStart=Date.now();
+ queueTimer=setInterval(()=>{queueSeconds=(Date.now()-queueStart)/1000;const pct=Math.min(100,queueSeconds/4.2*100);$('queueProgress').style.width=pct+'%';$('queueTime').textContent='0:'+String(Math.floor(queueSeconds)).padStart(2,'0');
+ if(queueSeconds>1.3)$('queueStatus').textContent='Проверяем доступных ИИ-участников…';
+ if(queueSeconds>2.6)$('queueStatus').textContent='Состав комнаты: '+(selectedMode==='duel'?'2/2':selectedMode==='trio'?'6/6':'10/10')+' · заполняем свободные места ботами';
+ if(queueSeconds>=4.2){queueCancel();startMatch()}
+ },100);
+}
+$('findMatch').onclick=beginQueue;$('cancelQueue').onclick=queueCancel;
+$('heroMatch').onclick=()=>showView('matchmaking');
+function startMatch(){
+ applyModeMap();showView('world');matchActive=true;score=0;matchTime=60;modeTarget=selectedMode==='duel'?5:selectedMode==='trio'?8:10;
+ $('matchHud').style.display='flex';$('leaveMatch').style.display='inline-flex';$('scoreHud').textContent='0 / '+modeTarget;$('timeHud').textContent='01:00';$('botHud').textContent=bots.length;$('sceneNote').textContent='Матч с ИИ-ботами: цель — отметить '+modeTarget+' роботов. Mac: WASD + мышь, клик — TAG. На телефоне — кнопки движения и TAG.';
+ if(document.pointerLockElement)document.exitPointerLock();
+ matchTimer=setInterval(()=>{matchTime--;$('timeHud').textContent='00:'+String(matchTime).padStart(2,'0');if(matchTime<=0)finishMatch(false)},1000);
+}
+function finishMatch(won){
+ if(!matchActive)return;matchActive=false;clearInterval(matchTimer);matchTimer=null;$('matchHud').style.display='none';$('leaveMatch').style.display='none';if(document.pointerLockElement)document.exitPointerLock();
+ matches++;const reward=won?120:70;coins+=reward;xp+=won?45:30;if(xp>=100){xp-=100;level++}saveProgress();
+ $('resultTitle').textContent=won?'ОТЛИЧНАЯ РАБОТА!':'ТРЕНИРОВКА ЗАВЕРШЕНА';$('resultScore').textContent=score+' : '+Math.max(0,modeTarget-score);$('resultMessage').textContent=won?'Цель выполнена. Тренировочная команда засчитала победу.':'Время вышло. Матч засчитан, продолжай улучшать результат.';
+ let unlocked=caseData.filter(c=>c.unlock===matches&&!opened[c.id]).map(c=>c.title);$('resultReward').textContent='Награда за матч: +'+reward+' монет и '+(won?45:30)+' XP.'+(unlocked.length?' Открыт новый набор: '+unlocked.join(', '):'');
+ $('resultModal').style.display='grid';renderCases();renderMissions();
+}
+$('leaveMatch').onclick=()=>finishMatch(false);
+$('resultClose').onclick=()=>{$('resultModal').style.display='none';showView('home')};
+$('againBtn').onclick=()=>{$('resultModal').style.display='none';showView('matchmaking')};
+
+function renderMissions(){
+ const tasks=[{name:'Первый выход',desc:'Заверши один тренировочный матч',goal:1,value:Math.min(matches,1),reward:'Откроет Harbor Supply'},{name:'Освоить локации',desc:'Заверши два тренировочных матча',goal:2,value:Math.min(matches,2),reward:'Откроет Frost Cache'},{name:'Собрать арсенал',desc:'Добавь предмет в коллекцию',goal:1,value:Math.min(owned.length,1),reward:'Коллекция рекрута'}];
+ $('missionList').innerHTML='';tasks.forEach(t=>{const d=document.createElement('div');d.className='mission';d.innerHTML='<div class="mission-top"><b>'+t.name+'</b><span class="muted">'+t.value+'/'+t.goal+'</span></div><div class="muted" style="font-size:12px">'+t.desc+' · '+t.reward+'</div><div class="progress"><span style="width:'+(t.value/t.goal*100)+'%"></span></div>'; $('missionList').append(d)});
+}
+refreshProfile();renderCases();renderMissions();
+['quality','fps','shadows','sway'].forEach(k=>{const el=$(k);if(k==='quality'||k==='fps')el.value=settings[k];else el.checked=settings[k]});
+$('saveSettings').onclick=()=>{settings.quality=$('quality').value;settings.fps=$('fps').value;settings.shadows=$('shadows').checked;settings.sway=$('sway').checked;localStorage.os4Quality=settings.quality;localStorage.os4Fps=settings.fps;localStorage.os4Shadows=settings.shadows;localStorage.os4Sway=settings.sway;resizeWorld();$('settingsSaved').textContent='Сохранено ✓'};
+</script>
+</body></html>
