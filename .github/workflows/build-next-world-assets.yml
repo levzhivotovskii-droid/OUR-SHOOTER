@@ -33,8 +33,10 @@ jobs:
       - name: Verify exported GLB files
         run: |
           test "$(find assets/next-world/models -maxdepth 1 -name '*.glb' | wc -l)" -eq 6
-          find assets/next-world/models -maxdepth 1 -name '*.glb' -printf '%f %s bytes\n'
+          test "$(find assets/next-world/models -maxdepth 1 -name '*.blend' | wc -l)" -eq 6
+          find assets/next-world/models -maxdepth 1 \( -name '*.glb' -o -name '*.blend' \) -printf '%f %s bytes\n'
           find assets/next-world/models -maxdepth 1 -name '*.glb' -size +1k | grep -q .
+          find assets/next-world/models -maxdepth 1 -name '*.blend' -size +1k | grep -q .
 
       - name: Commit generated models
         run: |
