@@ -80,7 +80,7 @@ document.getElementById('reset').onclick=()=>{camera.position.set(0,6.4,19.5);ya
 let buildCount=0,landCount=1;
 const prices={tree:25,magicTree:60,house:100,crystal:40,tower:130,expand:120};
 const labels={tree:"Обычное дерево",magicTree:"Волшебное дерево",house:"Дом",crystal:"Кристалл",tower:"Башня",expand:"Расширение острова"};
-const newbieResetKey="nw-newbie-reset-v1";if(localStorage.getItem(newbieResetKey)!=="done"){localStorage.setItem("nw-coins","200");localStorage.setItem(newbieResetKey,"done")}let coins=200,magicTrees=0,magicTimer=0;
+const newbieResetKey="nw-newbie-reset-v1";if(localStorage.getItem(newbieResetKey)!=="done"){localStorage.setItem("nw-coins","200");localStorage.setItem(newbieResetKey,"done")}let coins=Number(localStorage.getItem("nw-coins")||200),magicTrees=0,magicTimer=0;
 const coinEl=document.getElementById("coins"),msgEl=document.getElementById("buildmsg");
 function updateCoins(){coinEl.textContent="✦ "+coins+" монет";localStorage.setItem("nw-coins",String(coins))}
 updateCoins();
