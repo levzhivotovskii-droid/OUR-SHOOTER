@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="5" seed="41" stitchTiles="stitch"/><feColorMatrix values="1.5 0 0 0 -.25 0 1.5 0 0 -.25 0 0 1.55 0 -.25 0 0 0 1 0"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".19" numOctaves="3" seed="12" stitchTiles="stitch"/></filter></defs>
+<rect width="512" height="512" fill="#74766f"/><rect width="512" height="512" filter="url(#r)" opacity=".9"/>
+<g fill="none" stroke="#333a39" stroke-width="5" opacity=".3"><path d="M-20 130L90 105l65 32 74-48 65 29 82-47 160 31M-30 330l110-55 65 30 88-65 76 41 82-50 150 25"/></g>
+<g fill="none" stroke="#d4cbb7" stroke-width="3" opacity=".28"><path d="M-20 132L90 107l65 32 74-48 65 29 82-47 160 31M-30 332l110-55 65 30 88-65 76 41 82-50 150 25"/></g>
+<rect width="512" height="512" filter="url(#grain)" opacity=".17"/></svg>
