@@ -185,7 +185,7 @@ def main():
     cam=bpy.context.object;cam.name="Main Square hero camera"
     direction=Vector((0,1,2.2))-cam.location;cam.rotation_euler=direction.to_track_quat("-Z","Y").to_euler();cam.data.lens=42
     scene=bpy.context.scene;scene.camera=cam
-    scene.render.engine="BLENDER_EEVEE_NEXT" if bpy.app.version >= (4,2,0) else "BLENDER_EEVEE"
+    scene.render.engine="BLENDER_EEVEE"  # Blender 5.0 apt build exposes this engine identifier
     scene.render.resolution_x=1600;scene.render.resolution_y=1200;scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG";scene.render.filepath="//next-world-main-square.png"
     scene.view_settings.view_transform="AgX"
